@@ -1,0 +1,10 @@
+.horsligne{padding:16px;border-radius:12px;background:var(--creux)}
+.horsligne h2{font-size:19px;font-weight:600;line-height:1.2}
+.horsligne p{margin-top:6px;font-size:15px}
+.horsligne progress{display:block;width:100%;height:10px;margin-top:12px;border:0;border-radius:5px;overflow:hidden;background:var(--trait);accent-color:var(--vif)}
+.horsligne progress::-webkit-progress-bar{background:var(--trait)}
+.horsligne progress::-webkit-progress-value{background:var(--vif)}
+.horsligne progress::-moz-progress-bar{background:var(--vif)}
+.horsligne .boutons{display:flex;flex-wrap:wrap;gap:10px}
+.horsligne .boutons>*{margin-top:12px}
+.horsligne [hidden]{display:none}

@@ -1,0 +1,583 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Oiseaux d'Europe</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:ital,wght@0,400;0,600;1,400&family=Gabarito:wght@600;800&display=swap">
+<meta name="description" content="Quiz gratuit pour apprendre à reconnaître 261 oiseaux d'Europe en photo et au chant. S'installe sur le téléphone et marche sans connexion.">
+<meta name="theme-color" content="#0b5a72" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0a3746" media="(prefers-color-scheme: dark)">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Oiseaux">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="icones/icone-192.png">
+<link rel="apple-touch-icon" href="icones/icone-apple-180.png">
+<link rel="stylesheet" href="horsligne.css">
+<style>
+:root{color-scheme:light dark;
+  --bg:light-dark(#fff,#06212b);--ink:light-dark(#0a2a35,#eaf6f9);--doux:light-dark(#4a6670,#a3c0ca);
+  --champ:light-dark(#0b5a72,#0a3746);--choisi:light-dark(#0b5a72,#18789a);--creux:light-dark(#e3f3f7,#0d3442);--trait:light-dark(#8fb6c2,#3d6a7a);
+  --vif:#f47b20;--survif:#1d0d00;--bon:light-dark(#14713f,#1f8a50);--faux:light-dark(#b92a2a,#c43c3c);
+  --titre:Gabarito,"Trebuchet MS",system-ui,sans-serif}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:var(--titre);font-weight:800;line-height:1.05;margin:0;text-wrap:balance}
+p{margin:0}img{display:block;max-width:100%}
+button,input{font:inherit;color:inherit}button{cursor:pointer}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--vif);outline-offset:3px}
+.principal{min-height:52px;padding:12px 28px;border:0;border-radius:12px;background:var(--vif);color:var(--survif);font:600 19px/1.2 var(--titre)}
+.principal:hover{filter:brightness(1.08)}
+.second{min-height:44px;padding:8px 18px;border:2px solid currentColor;border-radius:12px;background:none;font-weight:600}
+.lien{min-height:44px;padding:0;border:0;background:none;text-decoration:underline;text-underline-offset:3px}
+.credit{font-size:13px;color:var(--doux);overflow-wrap:anywhere}
+.latin{font-style:italic}
+.cadre{position:relative;background:#052029;overflow:hidden;margin:0}
+.cadre img{width:100%;height:100%;object-fit:cover}
+.cadre img.entier{object-fit:contain}
+.panne{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:12px;padding:16px;color:#fff;text-align:center}
+
+/* accueil */
+.accueil{min-height:100%;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.accueil>.cadre{position:sticky;top:0;height:100vh}
+.accueil figcaption{position:absolute;inset:auto 0 0;padding:64px 24px 18px;color:#fff;background:linear-gradient(transparent,#031a22e0)}
+.accueil figcaption b{display:block;font:600 22px/1.2 var(--titre)}
+.accueil figcaption .credit{color:#d5e6ec}
+.reglages{padding:clamp(24px,3vw,44px) clamp(24px,4vw,56px);display:flex;flex-direction:column;justify-content:center;gap:22px;max-width:720px}
+.reglages h1{font-size:clamp(34px,4.6vw,52px)}
+.reglages h1+p{margin-top:8px;font-size:17px;color:var(--doux)}
+fieldset{border:0;padding:0;margin:0}
+legend{padding:0;margin-bottom:10px;font:600 19px/1.2 var(--titre)}
+.choix{display:grid;gap:10px}
+.modes{grid-template-columns:repeat(3,minmax(0,1fr))}
+.familles{grid-template-columns:repeat(2,minmax(0,1fr))}
+.nombres{grid-template-columns:repeat(4,minmax(0,1fr));text-align:center}
+.choix label{position:relative;display:block;padding:10px 14px;min-height:48px;border-radius:12px;background:var(--creux);cursor:pointer;line-height:1.3}
+.choix label:hover{box-shadow:inset 0 0 0 2px var(--trait)}
+.choix input{position:absolute;opacity:0;inset:0;width:100%;height:100%;margin:0;cursor:pointer}
+.choix label:has(:checked){background:var(--choisi);color:#fff}
+.choix label:has(:focus-visible){outline:3px solid var(--vif);outline-offset:3px}
+.choix b{display:block;font-weight:600}
+.choix small{font-size:14px;color:var(--doux)}
+.choix label:has(:checked) small{color:#e6f4f8}
+.nombres label{font:600 20px/28px var(--titre)}
+.choix label:has(:disabled){opacity:.62;cursor:default;box-shadow:none}
+.choix input:disabled{cursor:default}
+.groupes{grid-column:1/-1;padding:14px;border:2px solid var(--choisi);border-radius:12px}
+.groupes legend{float:inline-start;width:100%;font-size:17px}
+.groupes div{clear:both;display:flex;flex-wrap:wrap;gap:8px}
+.groupes div label{min-height:44px;padding:10px 14px;font-weight:600}
+.groupes p{margin-top:10px;font-size:14px;color:var(--doux)}
+.groupes p:first-child{margin-top:0;font-size:16px;color:var(--ink)}
+.pied{display:flex;flex-wrap:wrap;gap:8px 24px;align-items:center}
+
+.reglages .pied{position:sticky;bottom:0;padding-block:12px;margin-bottom:-12px;background:var(--bg)}
+
+/* partie */
+.partie{min-height:100%;display:flex;flex-direction:column}
+.barre{display:flex;align-items:center;gap:18px;padding:8px max(16px,3vw);background:var(--champ);color:#fff}
+.barre .piste{flex:1;display:flex;gap:4px}
+.piste i{flex:1;height:10px;border-radius:5px;background:#ffffff38}
+.piste .bon{background:#7be0a3}.piste .faux{background:#ff9a8f;height:4px;align-self:center}.piste .ici{background:#fff}
+.barre span{white-space:nowrap;font-weight:600}
+.scene{flex:1;width:100%;max-width:1240px;margin:auto;padding:clamp(14px,2.4vw,32px) max(16px,3vw)}
+.deux{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:clamp(18px,3vw,40px);align-items:center}
+.deux .cadre{aspect-ratio:4/3;max-height:calc(100vh - 130px);width:100%;border-radius:16px}
+.scene h1{font-size:clamp(28px,3.4vw,44px)}
+.reponses{display:grid;gap:10px;margin:18px 0}
+.rep{display:flex;align-items:center;gap:12px;width:100%;min-height:56px;padding:10px 16px;border:2px solid var(--trait);border-radius:12px;background:var(--bg);text-align:start;font-size:18px;font-weight:600;line-height:1.25}
+.rep:not(:disabled):hover{border-color:var(--vif);background:var(--creux)}
+.rep:disabled{cursor:default;color:var(--doux)}
+.rep kbd{font:600 15px/26px var(--titre);width:26px;flex:none;text-align:center;border-radius:7px;background:var(--creux);color:var(--ink)}
+.rep.bon,.rep.faux{color:#fff}.rep.bon{background:var(--bon);border-color:var(--bon)}.rep.faux{background:var(--faux);border-color:var(--faux)}
+.verdict{min-height:104px;display:grid;gap:4px;align-content:start}
+.verdict strong{font:600 21px/1.2 var(--titre)}
+.verdict .principal{margin-top:10px;justify-self:start}
+.quatre{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:16px auto;width:min(100%,max(300px,calc((100vh - 335px)*1.36)))}
+.tuile{position:relative;padding:0;border:0;border-radius:14px;overflow:hidden;aspect-ratio:4/3;background:#052029;color:#fff}
+.tuile:not(:disabled):hover{box-shadow:0 0 0 4px var(--vif)}
+.tuile:disabled{cursor:default}
+.tuile .cadre{height:100%}
+.tuile .nom{position:absolute;inset:auto 0 0;padding:8px 12px;background:#04202ae6;font-weight:600;line-height:1.25;text-align:start}
+.tuile.bon{box-shadow:0 0 0 5px var(--bon)}.tuile.bon .nom{background:var(--bon)}
+.tuile.faux{box-shadow:0 0 0 5px var(--faux)}.tuile.faux .nom{background:var(--faux)}
+.tuile.reste img{opacity:.55}
+.sous{width:min(100%,max(300px,calc((100vh - 335px)*1.36)));margin:auto}
+.sous .verdict{grid-template-columns:minmax(0,1fr) auto;column-gap:16px}
+.sous .verdict>*{grid-column:1}.sous .verdict .principal{grid-column:2;grid-row:1/4;align-self:start;margin:0}
+.entete{text-align:center}
+
+/* chant : le bouton d'écoute et la forme du son, qui se colore pendant la lecture */
+.scene .lecteur{display:grid;grid-template-columns:minmax(0,1fr);align-content:center;justify-items:center;gap:20px;padding:20px;background:var(--champ);color:#fff}
+.ecouter{display:grid;place-items:center;width:104px;height:104px;border:0;border-radius:50%;background:var(--vif);color:var(--survif)}
+.ecouter:hover{filter:brightness(1.08)}
+.ecouter svg{width:46px;height:46px;fill:currentColor}
+.onde{display:flex;align-items:center;gap:2px;height:84px;width:min(100%,420px)}
+.onde i{flex:1;border-radius:3px;background:#ffffff4d}
+.onde i.lu{background:#fff}
+.lecteur p{min-height:24px;font-weight:600;text-align:center}
+.reecoute{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:6px 14px;border:2px solid var(--trait);border-radius:10px;background:var(--bg);color:var(--ink);font-weight:600;line-height:1.25;text-align:start}
+.reecoute:hover{border-color:var(--vif)}
+.reecoute svg{width:16px;height:16px;flex:none;fill:currentColor}
+.fiche .reecoute{margin-top:10px}.fiche .erreur{flex-wrap:wrap}.fiche .erreur .reecoute{margin:0}
+
+/* bilan */
+.score{background:var(--champ);color:#fff;padding:clamp(24px,4vw,56px) max(16px,5vw)}
+.score>div,.revoir,.credits{max-width:1140px;margin:auto}
+.score>div{display:flex;flex-wrap:wrap;align-items:center;gap:16px 48px}
+.score .pc{font:800 clamp(92px,17vw,190px)/.9 var(--titre);font-variant-numeric:tabular-nums}
+.score h1{font-size:clamp(28px,3.4vw,42px)}
+.score h1+p{margin:8px 0 20px;font-size:17px;color:#d3e9f0}
+.score>div>div{flex:1 1 340px}
+.score .pied>*{flex:0 1 auto}
+.revoir{padding:clamp(24px,4vw,48px) 16px}
+.revoir h2,.credits h1{font-size:clamp(26px,3vw,36px)}
+.fiches{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:28px 22px;margin-top:20px}
+.fiche .cadre{aspect-ratio:4/3;border-radius:14px}
+.fiche h3{font:600 22px/1.2 var(--titre);margin:12px 0 0}
+.fiche .erreur{display:flex;align-items:center;gap:12px;margin:10px 0 6px;padding:8px 12px;border-radius:10px;background:var(--creux)}
+.fiche .erreur .cadre{width:76px;flex:none;border-radius:8px}
+.credits{padding:24px 16px 48px}
+.credits ul{list-style:none;margin:20px 0 0;padding:0;columns:320px;column-gap:32px;font-size:14px}
+.credits li{break-inside:avoid;padding:5px 0;overflow-wrap:anywhere}
+.credits h1{margin:12px 0}
+
+@media(max-width:820px){
+  .accueil{grid-template-columns:minmax(0,1fr)}
+  .accueil>.cadre{position:relative;height:36vh;min-height:220px}
+  .reglages{padding:22px 16px 32px;max-width:none}
+  .deux{grid-template-columns:minmax(0,1fr);gap:14px}
+  .deux .cadre{max-height:46vh}
+  .scene .lecteur{aspect-ratio:auto;padding:18px;gap:12px}.ecouter{width:84px;height:84px}.onde{height:56px}
+  .deux .reponses{margin:12px 0}
+  .barre{gap:12px}
+}
+@media(max-width:520px){
+  .modes{grid-template-columns:repeat(2,minmax(0,1fr))}.modes label:last-child{grid-column:1/-1}
+  .modes small{display:block}
+  .familles label{padding:9px 12px}
+  .groupes{padding:12px}.groupes div label{padding:10px 12px}
+  .quatre{gap:8px}.tuile .nom{padding:6px 8px;font-size:14px}
+  .barre .lien{font-size:15px}
+  .rep{min-height:50px;font-size:17px}
+}
+@media(hover:none){.rep:not(.bon,.faux) kbd{display:none}}
+</style>
+</head>
+<body>
+<main id="app"><p style="padding:24px">Chargement du quiz…</p></main>
+<script src="data.js"></script>
+<script src="chants.js"></script>
+<script src="horsligne.js"></script>
+<script>
+{
+const FAMILLES = {
+  toutes:     { nom: 'Toutes les familles',     detail: 'un mélange de tous les oiseaux',          vitrine: "Martin-pêcheur d'Europe" },
+  erreurs:    { nom: 'Mes erreurs',             detail: '' },
+  eau:        { nom: "Oiseaux d'eau",           detail: 'canards, cygnes, grèbes…',                vitrine: 'Canard mandarin' },
+  passereaux: { nom: 'Passereaux',              detail: 'mésanges, merles, corneilles…',           vitrine: 'Mésange bleue' },
+  rapaces:    { nom: 'Rapaces',                 detail: 'aigles, faucons, chouettes…',             vitrine: 'Hibou grand-duc' },
+  echassiers: { nom: 'Échassiers et limicoles', detail: 'hérons, cigognes, bécasseaux…',           vitrine: 'Flamant rose' },
+  marins:     { nom: 'Oiseaux marins',          detail: 'goélands, sternes, macareux…',            vitrine: 'Macareux moine' },
+  autres:     { nom: 'Pics, pigeons et autres', detail: 'guêpiers, coucous, perdrix…',             vitrine: "Guêpier d'Europe" },
+};
+// Groupes de passereaux ; g = sous-groupes de data.js réunis.
+const GROUPES = {
+  tous:        { nom: 'Tous' },
+  mesanges:    { nom: 'Mésanges et grimpeurs',      court: 'mésanges, sittelle, grimpereau…',          g: ['mesanges', 'grimpeurs'],    vitrine: 'Mésange huppée' },
+  fringilles:  { nom: 'Fringilles',                 court: 'pinsons, chardonneret, verdier…',          g: ['fringilles'],               vitrine: 'Chardonneret élégant' },
+  bruants:     { nom: 'Bruants et moineaux',        court: 'bruants, moineaux, accenteur',             g: ['bruants'],                  vitrine: 'Bruant jaune' },
+  grives:      { nom: 'Merles, grives et pies-grièches', court: 'aussi étourneau, loriot, jaseur, cincle', g: ['grives', 'piesgrieches'], vitrine: 'Grive litorne' },
+  rougegorges: { nom: 'Rouge-gorge et gobemouches', court: 'aussi rougequeues, rossignol, tariers…',   g: ['rougegorges'],              vitrine: 'Rouge-gorge familier' },
+  fauvettes:   { nom: 'Fauvettes et roitelets',     court: 'aussi pouillot, rousserolle, troglodyte…', g: ['fauvettes'],                vitrine: 'Roitelet à triple bandeau' },
+  hirondelles: { nom: 'Hirondelles et alouettes',   court: 'aussi bergeronnettes et pipit',            g: ['hirondelles', 'alouettes'], vitrine: 'Hirondelle rustique' },
+  corvides:    { nom: 'Corvidés',                   court: 'corneilles, pie, geai, choucas…',          g: ['corvides'],                 vitrine: 'Geai des chênes' },
+};
+// Espèces trop semblables, à l'œil ou à l'oreille : jamais proposées ensemble dans une même question.
+const JUMEAUX = {
+  photo: [['Sterne pierregarin', 'Sterne arctique'], ['Goéland argenté', 'Goéland leucophée'], ['Corneille noire', 'Grand Corbeau']],
+  chant: [['Sterne pierregarin', 'Sterne arctique'], ['Goéland argenté', 'Goéland leucophée'], ['Corneille noire', 'Corneille mantelée'], ['Buse variable', 'Buse pattue'],
+    ['Goéland argenté', 'Goéland brun'], ['Goéland leucophée', 'Goéland brun'], ['Busard Saint-Martin', 'Busard cendré']],
+};
+const NOMBRES = [5, 10, 15, 20];
+const CLE = 'quiz-oiseaux-reglages';
+const CLES_ERREURS = { photo: 'quiz-oiseaux-erreurs', chant: 'quiz-oiseaux-erreurs-chant' }; // deux listes : reconnaître à l'œil et à l'oreille s'apprennent séparément
+const MODES = ['nom', 'photo', 'chant'];
+const SONS = window.CHANTS ?? {}; // { id : { p: paquet, a, l, lu, u: crédit, o: forme du son } }
+const A_REUSSIR = 2; // bonnes réponses nécessaires pour qu'un oiseau manqué sorte de la liste
+
+const app = document.getElementById('app');
+const parId = new Map(OISEAUX.map(o => [o.id, o]));
+const parNom = new Map(OISEAUX.map(o => [o.nom, o]));
+const melange = t => { const a = [...t]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const hasard = n => Math.floor(Math.random() * n);
+
+// Petit constructeur d'éléments : les textes passent toujours par des nœuds texte, jamais par du HTML.
+function h(sel, props, ...enfants) {
+  const [tag, ...cl] = sel.split('.');
+  const e = document.createElement(tag || 'div');
+  if (cl.length) e.className = cl.join(' ');
+  for (const [k, v] of Object.entries(props || {})) {
+    if (v === undefined || v === false || v === null) continue;
+    if (k.startsWith('on')) e.addEventListener(k.slice(2), v);
+    else e.setAttribute(k, v === true ? '' : v);
+  }
+  e.append(...enfants.flat().filter(x => x !== undefined && x !== null && x !== false));
+  return e;
+}
+
+/* ---------- photos : rangées par paquets, chargés à la demande ---------- */
+const recus = {}, attentes = {};
+window.paquet = (n, contenu) => { recus[n] = contenu; }; // n : 1, 2… pour les photos, 'c1', 'c2'… pour les chants
+function charger(n) {
+  return attentes[n] ??= new Promise((ok, ko) => {
+    const s = h('script', { src: typeof n === 'number' ? `paquets/p${n}.js` : `paquets/${n}.js` });
+    s.onload = () => recus[n] ? ok(recus[n]) : ko();
+    s.onerror = ko;
+    document.head.append(s);
+  }).catch(e => { delete attentes[n]; throw e ?? new Error('photo'); });
+}
+function photo({ id, photo: k }, alt) {
+  const p = parId.get(id).photos[k];
+  const cadre = h('div.cadre');
+  const essayer = () => {
+    cadre.replaceChildren();
+    charger(p.p).then(t => {
+      const img = h('img', { alt });
+      img.onload = () => img.classList.toggle('entier', img.naturalWidth / img.naturalHeight < 1.12);
+      img.src = t[`${id}-${k + 1}`];
+      cadre.replaceChildren(img);
+    }).catch(() => {
+      // Dans une tuile (déjà un bouton) on ne met pas de bouton imbriqué : simple texte, nouvel essai automatique.
+      if (cadre.closest('button')) { cadre.replaceChildren(h('div.panne', {}, 'Photo en attente…')); setTimeout(() => cadre.isConnected && essayer(), 3000); }
+      else cadre.replaceChildren(h('div.panne', {}, "La photo n'a pas pu être chargée.", h('button.second', { type: 'button', onclick: essayer }, 'Réessayer')));
+    });
+  };
+  essayer();
+  return cadre;
+}
+function credit({ id, photo: k }) {
+  const p = parId.get(id).photos[k];
+  return h('p.credit', {}, 'Photo : ', h('a', { href: p.u, target: '_blank', rel: 'noopener' }, p.a || 'auteur non précisé'), ', ',
+    p.lu ? h('a', { href: p.lu, target: '_blank', rel: 'noopener' }, p.l) : p.l);
+}
+
+/* ---------- chants : un seul lecteur pour toute la page ---------- */
+const audio = new Audio();
+let enCours = null, voulu = null; // oiseau chargé dans le lecteur ; oiseau demandé (le paquet peut arriver après un changement d'écran)
+const suivre = new Set();         // affichages à tenir à jour
+const signaler = () => { for (const f of suivre) f(); };
+for (const ev of ['play', 'pause', 'ended', 'timeupdate']) audio.addEventListener(ev, signaler);
+const joue = id => enCours === id && !audio.paused && !audio.ended;
+const PANNE = "Le son n'a pas pu être chargé. Réessayez.";
+let message = '';
+async function ecouter(id) {
+  voulu = id; message = '';
+  try {
+    const t = await charger(SONS[id].p);
+    if (voulu !== id) return;
+    if (enCours !== id) { audio.src = t[id]; enCours = id; }
+    audio.currentTime = 0;
+    await audio.play();
+  } catch (e) {
+    if (voulu !== id || e?.name === 'AbortError') return;
+    message = e?.name === 'NotAllowedError' ? '' : PANNE; // lecture automatique refusée : le bouton reste là
+  }
+  signaler();
+}
+function silence() { voulu = null; audio.pause(); }
+const DESSINS = { lire: 'M7 4v16l13-8z', pause: 'M6 4h4v16H6zM14 4h4v16h-4z' };
+function dessin(nom) {
+  const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg'), p = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+  s.setAttribute('viewBox', '0 0 24 24'); s.setAttribute('aria-hidden', 'true'); p.setAttribute('d', DESSINS[nom]); s.append(p);
+  return s;
+}
+// Bouton d'écoute dont l'icône suit la lecture ; grand (question) ou petit avec un texte (réponses et bilan).
+function boutonSon(id, texte) {
+  const b = h(texte ? 'button.reecoute' : 'button.ecouter', { type: 'button', id: texte ? undefined : 'ecouter', onclick: () => joue(id) ? silence() : ecouter(id) });
+  let avant;
+  const maj = () => {
+    if (avant !== undefined && !b.isConnected) return suivre.delete(maj);
+    const actif = joue(id);
+    if (actif === avant) return;
+    avant = actif;
+    b.replaceChildren(dessin(actif ? 'pause' : 'lire'), ...(texte ? [actif ? 'Arrêter' : texte] : []));
+    if (!texte) b.setAttribute('aria-label', actif ? 'Arrêter' : 'Écouter');
+  };
+  maj(); suivre.add(maj);
+  return b;
+}
+function lecteur(id) {
+  const barres = [...SONS[id].o].map(n => h('i', { style: `height:${8 + Number(n) * 10}%` }));
+  const texte = h('p', { role: 'status' }), e = h('div.cadre.lecteur', {}, boutonSon(id), h('div.onde', { 'aria-hidden': 'true' }, barres), texte);
+  let pose = false;
+  const maj = () => {
+    if (pose && !e.isConnected) return suivre.delete(maj);
+    pose = true;
+    const lu = enCours === id && audio.duration ? audio.currentTime / audio.duration : 0;
+    barres.forEach((b, i) => b.classList.toggle('lu', lu > 0 && i / barres.length < lu));
+    const dit = message || (joue(id) ? 'Écoutez…' : lu > 0 ? 'Réécouter' : 'Écouter');
+    if (texte.textContent !== dit) texte.textContent = dit;
+  };
+  maj(); suivre.add(maj);
+  return e;
+}
+function creditSon(id) {
+  const s = SONS[id];
+  return h('p.credit', {}, 'Son : ', h('a', { href: s.u, target: '_blank', rel: 'noopener' }, s.a || 'auteur non précisé'), ', ',
+    s.lu ? h('a', { href: s.lu, target: '_blank', rel: 'noopener' }, s.l) : s.l, ' (extrait)');
+}
+
+/* ---------- état ---------- */
+let S = { vue: 'accueil', reglages: { mode: 'nom', famille: 'toutes', groupe: 'tous', nombre: 10 }, partie: null };
+try {
+  const r = JSON.parse(localStorage.getItem(CLE));
+  if (r && FAMILLES[r.famille] && NOMBRES.includes(r.nombre) && MODES.includes(r.mode)) S.reglages = { ...r, groupe: GROUPES[r.groupe] ? r.groupe : 'tous' };
+} catch { /* stockage indisponible : on garde les réglages par défaut */ }
+const retenir = () => { try { localStorage.setItem(CLE, JSON.stringify(S.reglages)); } catch { /* sans gravité */ } };
+
+/* ---------- mes erreurs : { id de l'oiseau : bonnes réponses encore nécessaires }, gardé dans ce navigateur ---------- */
+const secours = { photo: {}, chant: {} }; let durable = true; // si le navigateur bloque le stockage, la liste ne vit que le temps de la page
+try { for (const c of Object.values(CLES_ERREURS)) localStorage.setItem(c, localStorage.getItem(c) ?? '{}'); } catch { durable = false; }
+const sens = mode => mode === 'chant' ? 'chant' : 'photo';
+function lireErreurs(mode) {
+  let brut = secours[sens(mode)];
+  if (durable) try { brut = JSON.parse(localStorage.getItem(CLES_ERREURS[sens(mode)])) ?? {}; } catch { brut = {}; }
+  return Object.fromEntries(Object.entries(brut).filter(([id, n]) => (sens(mode) === 'chant' ? SONS[id] && parId.has(id) : parId.has(id)) && n >= 1 && n <= A_REUSSIR));
+}
+function ecrireErreurs(mode, m) {
+  secours[sens(mode)] = m;
+  if (durable) try { localStorage.setItem(CLES_ERREURS[sens(mode)], JSON.stringify(m)); } catch { durable = false; }
+}
+// Une erreur ajoute l'oiseau (ou remet son compteur à zéro) ; une bonne réponse le rapproche de la sortie.
+function memoriser(id, bon) {
+  const { mode } = S.partie, m = lireErreurs(mode);
+  if (!bon) m[id] = A_REUSSIR;
+  else if (m[id] > 1) m[id]--;
+  else if (m[id]) { delete m[id]; (S.partie.sortis ??= []).push(id); }
+  else return;
+  ecrireErreurs(mode, m);
+}
+
+/* ---------- tirage ---------- */
+const jumeaux = (a, b, mode) => JUMEAUX[sens(mode)].some(([x, y]) => (x === a && y === b) || (x === b && y === a));
+const cible = o => ({ id: o.id, photo: hasard(o.photos.length) });
+// Oiseaux d'une famille, ou d'un seul groupe de passereaux.
+function oiseauxDe(famille, groupe) {
+  return OISEAUX.filter(o => (famille === 'toutes' || o.f === famille) && (famille !== 'passereaux' || !GROUPES[groupe]?.g || GROUPES[groupe].g.includes(o.g)));
+}
+// Oiseaux sur lesquels une question est possible : au chant, seulement ceux qui ont un enregistrement.
+function jouables(mode, famille, groupe) {
+  if (famille === 'erreurs') return Object.keys(lireErreurs(mode)).map(id => parId.get(id));
+  return oiseauxDe(famille, groupe).filter(o => mode !== 'chant' || SONS[o.id]);
+}
+const libelle = P => P.famille === 'passereaux' && GROUPES[P.groupe]?.g ? GROUPES[P.groupe].nom : FAMILLES[P.famille].nom;
+function mauvaises(o, groupe, mode) {
+  // Deux oiseaux du même sous-groupe si possible (une mésange parmi des mésanges), le reste dans le groupe révisé ou la famille.
+  const pris = [];
+  const libre = x => x !== o && !pris.includes(x) && ![o, ...pris].some(y => jumeaux(x.nom, y.nom, mode));
+  const prendre = (liste, max) => { for (const x of melange(liste)) { if (pris.length >= max) break; if (libre(x)) pris.push(x); } };
+  prendre(OISEAUX.filter(x => x.g === o.g), 2);
+  prendre(oiseauxDe(o.f, groupe), 3);
+  return pris;
+}
+// Chaque oiseau passe une fois ; si le groupe est plus petit que la partie, on refait un tour, jamais deux fois le même à la suite.
+function tirer(liste, nombre) {
+  const t = [];
+  while (t.length < nombre) {
+    const tour = melange(liste);
+    if (tour[0] === t.at(-1)) tour.push(tour.shift());
+    t.push(...tour.slice(0, nombre - t.length));
+  }
+  return t;
+}
+function commencer() {
+  const { mode, famille, groupe, nombre } = S.reglages;
+  const liste = jouables(mode, famille, groupe);
+  if (!liste.length) return aller('accueil'); // « Mes erreurs » vient d'être vidée
+  lancer(mode, famille, groupe, famille === 'erreurs' ? melange(liste).slice(0, nombre) : tirer(liste, nombre));
+}
+// Partie de révision : seulement les oiseaux manqués (une fois chacun), dans le même mode, avec de nouvelles réponses proposées.
+function reviser(ids) {
+  lancer(S.partie.mode, S.partie.famille, S.partie.groupe, melange(ids.map(id => parId.get(id))), true);
+}
+function lancer(mode, famille, groupe, oiseaux, revision = false) {
+  const vues = new Map();
+  S.partie = { mode, famille, groupe, revision, i: 0, questions: oiseaux.map(o => {
+    const q = cible(o);
+    if (vues.has(o.id)) q.photo = (vues.get(o.id) + 1) % o.photos.length; // un oiseau qui revient change de photo
+    vues.set(o.id, q.photo);
+    return { ...q, choix: melange([q, ...mauvaises(o, groupe, mode).map(cible)]), rep: null };
+  }) };
+  aller('partie');
+  if (mode === 'chant') ecouter(S.partie.questions[0].id);
+}
+const juste = q => q.rep !== null && q.choix[q.rep].id === q.id;
+
+/* ---------- vues ---------- */
+const VUES = { accueil, partie, bilan, credits };
+function aller(vue) { silence(); S.vue = vue; afficher(); scrollTo(0, 0); window.horsLigne?.vue(vue); }
+function afficher() { suivre.clear(); app.replaceChildren(VUES[S.vue]()); }
+
+function accueil() {
+  const r = S.reglages;
+  const erreurs = jouables(r.mode, 'erreurs'), auChant = r.mode === 'chant';
+  if (r.famille === 'erreurs' && !erreurs.length) r.famille = 'toutes';
+  const vitrine = h('figure.cadre');
+  const montrer = () => {
+    const o = r.famille === 'erreurs' ? erreurs.at(-1) : parNom.get((r.famille === 'passereaux' && GROUPES[r.groupe].vitrine) || FAMILLES[r.famille].vitrine) ?? OISEAUX[0], c = { id: o.id, photo: 0 };
+    const p = photo(c, o.nom); p.style.height = '100%';
+    vitrine.replaceChildren(p, h('figcaption', {}, h('b', {}, o.nom), credit(c)));
+  };
+  montrer();
+  const radio = (nom, valeur, contenu) => h('label', {},
+    h('input', { type: 'radio', name: nom, id: `${nom}-${valeur}`, value: valeur, checked: String(r[nom]) === String(valeur), disabled: valeur === 'erreurs' && !erreurs.length,
+      onchange: () => { r[nom] = nom === 'nombre' ? Number(valeur) : valeur; retenir(); if (nom === 'mode') { afficher(); return document.getElementById(`mode-${valeur}`).focus({ preventScroll: true }); } ajuster(); if (nom === 'famille' || nom === 'groupe') montrer(); } }), contenu);
+  const note = h('p', { id: 'note-groupe', role: 'status' });
+  const groupes = h('fieldset.groupes', {}, h('legend', {}, 'Groupe de passereaux'),
+    h('div', {}, Object.entries(GROUPES).map(([k, g]) => radio('groupe', k, g.nom))), note);
+  const listeErreurs = h('p'), noteErreurs = h('p');
+  let confirme = false;
+  const vider = h('button.lien', { type: 'button', id: 'vider-erreurs', onclick: () => {
+    if (!confirme) { confirme = true; vider.textContent = 'Confirmer : vider la liste'; return; }
+    ecrireErreurs(r.mode, {}); r.famille = 'toutes'; retenir(); afficher(); document.getElementById('famille-toutes').focus();
+  } }, 'Vider la liste');
+  const panneauErreurs = h('div.groupes', {}, listeErreurs, noteErreurs, vider);
+  const ajuster = () => {
+    panneauErreurs.hidden = r.famille !== 'erreurs';
+    const e = erreurs.length, noms = erreurs.map(o => o.nom).reverse();
+    listeErreurs.textContent = noms.slice(0, 8).join(', ') + (e > 8 ? ` et ${e - 8} autre${e > 9 ? 's' : ''}` : '') + '.';
+    noteErreurs.textContent = (e < r.nombre ? `La partie aura ${e} question${e > 1 ? 's' : ''}, une par oiseau. ` : '')
+      + 'Un oiseau sort de la liste après deux bonnes réponses. '
+      + (durable ? 'La liste est gardée dans ce navigateur, sur cet appareil.' : 'Ce navigateur bloque le stockage : la liste sera perdue à la fermeture de la page.');
+    groupes.hidden = r.famille !== 'passereaux';
+    const n = jouables(r.mode, 'passereaux', r.groupe).length, g = GROUPES[r.groupe];
+    note.textContent = `${n} espèces${auChant ? ' à écouter' : ''}${g.court ? ` : ${g.court}` : ''}` + (n < r.nombre ? `${g.court?.endsWith('…') ? '' : '.'} En ${r.nombre} questions, certains oiseaux reviendront${auChant ? '' : ', avec une autre photo si possible'}.` : '');
+  };
+  ajuster();
+  return h('div.accueil', {}, vitrine,
+    h('form.reglages', { onsubmit: e => e.preventDefault() },
+      h('div', {}, h('h1', {}, "Oiseaux d'Europe"), h('p', {}, `${OISEAUX.length} espèces à reconnaître en photo, dont ${Object.keys(SONS).length} aussi à l’oreille.`)),
+      h('fieldset', {}, h('legend', {}, 'Mode de jeu'), h('div.choix.modes', {},
+        radio('mode', 'nom', [h('b', {}, 'Trouver le nom'), h('small', {}, 'une photo, quatre noms')]),
+        radio('mode', 'photo', [h('b', {}, 'Trouver la photo'), h('small', {}, 'un nom, quatre photos')]),
+        Object.keys(SONS).length > 0 && radio('mode', 'chant', [h('b', {}, 'Trouver au chant'), h('small', {}, 'un son, quatre noms')]))),
+      h('fieldset', {}, h('legend', {}, 'Nombre de questions'), h('div.choix.nombres', {}, NOMBRES.map(n => radio('nombre', n, String(n))))),
+      h('fieldset', {}, h('legend', {}, 'Famille à réviser'), h('div.choix.familles', {},
+        Object.entries(FAMILLES).flatMap(([k, f]) => [
+          radio('famille', k, [h('b', {}, f.nom), h('small', {}, k !== 'erreurs' ? f.detail : erreurs.length > 1 ? `${erreurs.length} oiseaux à ${auChant ? 'réécouter' : 'revoir'}` : erreurs.length ? `1 oiseau à ${auChant ? 'réécouter' : 'revoir'}` : 'aucune pour le moment')]),
+          k === 'passereaux' && groupes, k === 'erreurs' && panneauErreurs]))),
+      window.horsLigne?.panneau,
+      h('div.pied', {}, h('button.principal', { type: 'submit', id: 'commencer', onclick: e => { e.preventDefault(); commencer(); } }, 'Commencer'),
+        h('button.lien', { type: 'button', onclick: () => aller('credits') }, 'Crédits'))));
+}
+
+function partie() {
+  const P = S.partie, q = P.questions[P.i], o = parId.get(q.id), fini = q.rep !== null;
+  const points = P.questions.filter(juste).length;
+  const barre = h('div.barre', {},
+    h('button.lien', { type: 'button', onclick: () => aller('accueil') }, 'Quitter'),
+    h('div.piste', { 'aria-hidden': 'true' }, P.questions.map((x, i) => h(i === P.i && !fini ? 'i.ici' : x.rep === null ? 'i' : juste(x) ? 'i.bon' : 'i.faux'))),
+    h('span', {}, `${P.i + 1} / ${P.questions.length}`),
+    h('span', { 'aria-label': `${points} bonnes réponses` }, `${points} ✓`));
+  const etat = (c, i) => !fini ? '' : c.id === q.id ? '.bon' : i === q.rep ? '.faux' : '.reste';
+  const dernier = P.i === P.questions.length - 1;
+  const verdict = h('div.verdict', { role: 'status' }, fini && [
+    h('strong', {}, juste(q) ? 'Bonne réponse' : P.mode !== 'photo' ? `C'était : ${o.nom}` : "Raté, la bonne photo est marquée ✓"),
+    h('p.latin', {}, o.latin),
+    P.mode === 'chant' && h('div', {}, boutonSon(q.id, 'Réécouter')),
+    P.mode !== 'photo' && credit(q), P.mode === 'chant' && creditSon(q.id),
+    P.mode === 'photo' && credit(q.choix.find(c => c.id === q.id)),
+    h('button.principal', { type: 'button', id: 'suite', onclick: suite }, dernier ? 'Voir le résultat' : 'Question suivante')]);
+
+  // La question suivante se charge pendant que le joueur réfléchit.
+  const s = P.questions[P.i + 1];
+  if (s && P.mode === 'chant') charger(SONS[s.id].p).catch(() => {});
+  if (s) for (const c of P.mode !== 'photo' ? [s] : s.choix) charger(parId.get(c.id).photos[c.photo].p).catch(() => {});
+
+  if (P.mode !== 'photo') return h('div.partie', {}, barre, h('div.scene.deux', {},
+    P.mode === 'chant' && !fini ? lecteur(q.id) : photo(q, fini ? o.nom : 'Oiseau à identifier'),
+    h('div', {}, h('h1', {}, P.mode === 'chant' ? 'Quel oiseau entendez-vous ?' : 'Quel est cet oiseau ?'),
+      h('div.reponses', {}, q.choix.map((c, i) => h('button.rep' + etat(c, i), { type: 'button', disabled: fini, onclick: () => repondre(i) },
+        h('kbd', { 'aria-hidden': 'true' }, !fini ? String(i + 1) : c.id === q.id ? '✓' : i === q.rep ? '✕' : String(i + 1)), parId.get(c.id).nom))),
+      verdict)));
+
+  return h('div.partie', {}, barre, h('div.scene', {},
+    h('div.entete', {}, h('p', {}, 'Quelle photo montre cet oiseau ?'), h('h1', {}, o.nom)),
+    h('div.quatre', {}, q.choix.map((c, i) => {
+      const nom = parId.get(c.id).nom;
+      return h('button.tuile' + etat(c, i), { type: 'button', disabled: fini, 'aria-label': fini ? `Photo ${i + 1} : ${nom}` : `Photo ${i + 1}`, onclick: () => repondre(i) },
+        photo(c, ''), fini && h('span.nom', {}, (c.id === q.id ? '✓ ' : i === q.rep ? '✕ ' : '') + nom));
+    })),
+    h('div.sous', {}, verdict)));
+}
+function repondre(i) {
+  const q = S.partie.questions[S.partie.i];
+  if (q.rep !== null || !q.choix[i]) return;
+  q.rep = i; memoriser(q.id, juste(q)); afficher();
+  const b = document.getElementById('suite');
+  b.focus({ preventScroll: true }); b.scrollIntoView({ block: 'nearest' });
+}
+function suite() {
+  if (S.partie.i === S.partie.questions.length - 1) return aller('bilan');
+  S.partie.i++; aller('partie');
+  if (S.partie.mode === 'chant') ecouter(S.partie.questions[S.partie.i].id);
+}
+addEventListener('keydown', e => {
+  if (S.vue === 'partie' && /^[1-4]$/.test(e.key) && !e.ctrlKey && !e.metaKey && !e.altKey) repondre(Number(e.key) - 1);
+});
+
+function bilan() {
+  const P = S.partie, n = P.questions.length, bons = P.questions.filter(juste).length, rates = P.questions.filter(q => !juste(q));
+  const manques = [...new Set(rates.map(q => q.id))]; // un oiseau manqué deux fois n'a qu'une fiche
+  const memo = lireErreurs(P.mode), auChant = P.mode === 'chant', sortis = new Set(P.sortis?.filter(id => !memo[id])).size;
+  const pc = Math.round(100 * bons / n);
+  const titre = pc === 100 ? 'Sans faute !' : pc >= 80 ? auChant ? 'Très bonne oreille' : 'Très bon coup d’œil' : pc >= 50 ? 'Bien parti' : 'À retravailler';
+  return h('div', {},
+    h('section.score', {}, h('div', {}, h('p.pc', {}, `${pc} %`),
+      h('div', {}, h('h1', {}, titre),
+        h('p', {}, `${bons} bonne${bons > 1 ? 's' : ''} réponse${bons > 1 ? 's' : ''} sur ${n} (${P.revision ? 'révision des oiseaux manqués' : libelle(P).replace(/^./, c => c.toLowerCase())}).`
+          + (sortis ? ` ${sortis} oiseau${sortis > 1 ? 'x sortent' : ' sort'} de « Mes erreurs »${auChant ? ' au chant' : ''}.` : '')),
+        h('div.pied', {},
+          rates.length > 0 && h('button.principal', { type: 'button', id: 'rejouer-erreurs', onclick: () => reviser(manques) }, manques.length !== rates.length ? `Rejouer mes erreurs (${manques.length} oiseau${manques.length > 1 ? 'x' : ''})` : manques.length > 1 ? `Rejouer mes ${manques.length} erreurs` : 'Rejouer mon erreur'),
+          h(rates.length ? 'button.second' : 'button.principal', { type: 'button', id: 'rejouer', onclick: commencer }, 'Nouvelle partie'),
+          h('button.second', { type: 'button', onclick: () => aller('accueil') }, 'Changer les réglages'))))),
+    rates.length > 0 && h('section.revoir', {}, h('h2', {}, manques.length > 1 ? `${manques.length} oiseaux à ${auChant ? 'réécouter' : 'revoir'}` : `Un oiseau à ${auChant ? 'réécouter' : 'revoir'}`),
+      manques.every(id => memo[id]) && h('p', {}, manques.length > 1 ? `Ils sont gardés dans « Mes erreurs »${auChant ? ' du mode au chant' : ''}, sur l’accueil.` : `Il est gardé dans « Mes erreurs »${auChant ? ' du mode au chant' : ''}, sur l’accueil.`),
+      h('div.fiches', {}, manques.map(id => {
+        const o = parId.get(id), essais = rates.filter(q => q.id === id), q = essais[0];
+        // Mode « nom » : la vignette n'apparaît que si l'oiseau a été manqué sur une seconde photo.
+        const ligne = (e, i) => { const c = e.choix[e.rep], x = parId.get(c.id); return h('div.erreur', {},
+          P.mode === 'photo' ? photo(c, x.nom) : P.mode === 'nom' && i > 0 && photo(e, o.nom),
+          h('p', {}, P.mode === 'photo' ? 'Photo choisie : ' : 'Votre réponse : ', h('b', {}, x.nom)),
+          auChant && SONS[x.id] && boutonSon(x.id, 'Comparer')); };
+        return h('article.fiche', {}, photo(q, o.nom), h('h3', {}, o.nom), h('p.latin', {}, o.latin), auChant && boutonSon(id, 'Écouter'), essais.map(ligne),
+          h('p', {}, h('a', { href: 'https://fr.wikipedia.org/wiki/' + encodeURIComponent(o.nom.replaceAll(' ', '_')), target: '_blank', rel: 'noopener' }, 'Article Wikipédia')),
+          credit(q), auChant && creditSon(id));
+      }))));
+}
+
+function credits() {
+  return h('section.credits', {},
+    h('button.second', { type: 'button', onclick: () => aller('accueil') }, 'Retour'),
+    h('h1', {}, 'Crédits des photos et des chants'),
+    h('p', {}, 'Les noms viennent de Wikipédia et les photos de Wikimedia Commons. Les sons viennent de Wikimedia Commons et de xeno-canto. Les photos ont été réduites ; les sons ont été coupés à dix secondes au plus, filtrés et mis au même volume. Chaque œuvre, extrait compris, reste sous la licence choisie par son auteur. Les licences « NC » interdisent tout usage commercial.'),
+    h('ul', {}, OISEAUX.flatMap(o => [...o.photos.map((p, k) => credit({ id: o.id, photo: k })), ...(SONS[o.id] ? [creditSon(o.id)] : [])].map(c => { c.prepend(h('b', {}, o.nom), ' '); return h('li', {}, c); }))));
+}
+
+/* ---------- démarrage (reprend la partie en cours après une mise à jour de la page) ---------- */
+const hot = window.claude?.hot;
+hot?.snapshot?.(() => S);
+const demarrer = d => {
+  try { if (d?.vue && VUES[d.vue] && (!d.partie || MODES.includes(d.partie.mode) && d.partie.questions.every(q => parId.has(q.id) && (d.partie.mode !== 'chant' || SONS[q.id]) && q.choix.every(c => parId.get(c.id)?.photos[c.photo])))) S = { ...d, reglages: { ...d.reglages, groupe: GROUPES[d.reglages.groupe] ? d.reglages.groupe : 'tous' } }; } catch { /* état illisible : accueil */ }
+  afficher();
+};
+hot?.ready ? hot.ready(demarrer) : demarrer(hot?.data);
+window.horsLigne?.brancher({ aller, vue: () => S.vue });
+}
+</script>
+</body>
+</html>
