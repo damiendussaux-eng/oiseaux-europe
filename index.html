@@ -52,7 +52,7 @@ a{color:inherit}
 fieldset{border:0;padding:0;margin:0}
 legend{padding:0;margin-bottom:10px;font:600 19px/1.2 var(--titre)}
 .choix{display:grid;gap:10px}
-.modes{grid-template-columns:repeat(3,minmax(0,1fr))}
+.modes{grid-template-columns:repeat(2,minmax(0,1fr))}
 .familles{grid-template-columns:repeat(2,minmax(0,1fr))}
 .nombres{grid-template-columns:repeat(4,minmax(0,1fr));text-align:center}
 .choix label{position:relative;display:block;padding:10px 14px;min-height:48px;border-radius:12px;background:var(--creux);cursor:pointer;line-height:1.3}
@@ -123,6 +123,32 @@ legend{padding:0;margin-bottom:10px;font:600 19px/1.2 var(--titre)}
 .sous .verdict>*{grid-column:1}.sous .verdict .principal{grid-column:2;grid-row:1/4;align-self:start;margin:0}
 .entete{text-align:center}
 
+/* carte à retourner */
+.memo{display:flex;flex-direction:column;align-items:center;gap:12px}
+.memo h1{text-align:center}
+.carte{display:block;width:min(100%,max(280px,calc((100vh - 310px)*1.333)));aspect-ratio:4/3;padding:0;border:0;border-radius:16px;background:none;perspective:1600px}
+.pivot{position:relative;display:block;width:100%;height:100%;transform-style:preserve-3d;transition:transform .5s cubic-bezier(.3,.7,.3,1)}
+.retournee .pivot{transform:rotateY(180deg)}
+.face{position:absolute;inset:0;overflow:hidden;border-radius:16px;backface-visibility:hidden;-webkit-backface-visibility:hidden;color:#fff}
+.face .cadre{height:100%}
+.dos{transform:rotateY(180deg);display:grid;place-content:center;justify-items:center;gap:8px;padding:20px 20px 56px;background:var(--champ);text-align:center}
+.dos b{font:800 clamp(30px,5.4vw,60px)/1.08 var(--titre);text-wrap:balance}
+.dos i{font-size:18px;color:#d3e9f0}
+.consigne{position:absolute;left:50%;bottom:14px;translate:-50% 0;padding:6px 14px;border-radius:99px;background:#04202acc;font-size:15px;font-weight:600;line-height:1.3;white-space:nowrap}
+.dos .consigne{background:#ffffff1f}
+.source{min-height:40px;text-align:center}
+.avis{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;width:min(100%,520px)}
+.avis button{min-height:60px;border:0;border-radius:12px;color:#fff;font:600 21px/1.2 var(--titre)}
+.avis .oui{background:var(--bon)}.avis .non{background:var(--faux)}
+.avis button:hover{filter:brightness(1.1)}
+.cache{visibility:hidden}
+@media(max-width:820px){.memo .avis{margin-top:auto}}
+@media(prefers-reduced-motion:reduce){.pivot{transition:none}}
+@media(max-height:500px) and (min-width:560px){
+  .memo{display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-rows:auto 1fr auto;gap:10px 24px;padding-block:12px}
+  .memo .carte{grid-row:1/4;width:min(56vw,calc((100vh - 90px)*1.333))}.memo h1,.source{text-align:start}.memo .avis{margin:0}
+}
+
 /* chant : le bouton d'écoute et la forme du son, qui se colore pendant la lecture */
 .scene .lecteur{display:grid;grid-template-columns:minmax(0,1fr);align-content:center;justify-items:center;gap:20px;padding:20px;background:var(--champ);color:#fff}
 .ecouter{display:grid;place-items:center;width:104px;height:104px;border:0;border-radius:50%;background:var(--vif);color:var(--survif)}
@@ -169,7 +195,6 @@ legend{padding:0;margin-bottom:10px;font:600 19px/1.2 var(--titre)}
   .barre{gap:12px}
 }
 @media(max-width:520px){
-  .modes{grid-template-columns:repeat(2,minmax(0,1fr))}.modes label:last-child{grid-column:1/-1}
   .modes small{display:block}
   .familles label{padding:9px 12px}
   .groupes{padding:12px}.groupes div label{padding:10px 12px}
@@ -218,7 +243,7 @@ const JUMEAUX = {
 const NOMBRES = [5, 10, 15, 20];
 const CLE = 'quiz-oiseaux-reglages';
 const CLES_ERREURS = { photo: 'quiz-oiseaux-erreurs', chant: 'quiz-oiseaux-erreurs-chant' }; // deux listes : reconnaître à l'œil et à l'oreille s'apprennent séparément
-const MODES = ['nom', 'photo', 'chant'];
+const MODES = ['nom', 'photo', 'chant', 'carte'];
 const CLE_SON = 'quiz-oiseaux-son'; // « non » si le joueur a coupé le son
 // Ambiances au choix ; p = paquet ; nature = son en boucle dont le début et la fin se chevauchent. Préparées par outils/9-musique.ps1.
 const COMMONS = 'https://commons.wikimedia.org/wiki/File:', CC = 'https://creativecommons.org/';
@@ -500,12 +525,13 @@ function lancer(mode, famille, groupe, oiseaux, revision = false) {
     const q = cible(o);
     if (vues.has(o.id)) q.photo = (vues.get(o.id) + 1) % o.photos.length; // un oiseau qui revient change de photo
     vues.set(o.id, q.photo);
-    return { ...q, choix: melange([q, ...mauvaises(o, groupe, mode).map(cible)]), rep: null };
+    return { ...q, choix: mode === 'carte' ? [] : melange([q, ...mauvaises(o, groupe, mode).map(cible)]), rep: null };
   }) };
   aller('partie');
   if (mode === 'chant') ecouter(S.partie.questions[0].id);
 }
-const juste = q => q.rep !== null && q.choix[q.rep].id === q.id;
+// Une carte n'a pas de choix : le joueur se juge lui-même, rep vaut 0 (« Bon ») ou 1 (« Faux »).
+const juste = q => q.rep !== null && (q.choix.length ? q.choix[q.rep].id === q.id : q.rep === 0);
 
 /* ---------- vues ---------- */
 const VUES = { accueil, partie, bilan, credits };
@@ -555,7 +581,8 @@ function accueil() {
       h('fieldset', {}, h('legend', {}, 'Mode de jeu'), h('div.choix.modes', {},
         radio('mode', 'nom', [h('b', {}, 'Trouver le nom'), h('small', {}, 'une photo, quatre noms')]),
         radio('mode', 'photo', [h('b', {}, 'Trouver la photo'), h('small', {}, 'un nom, quatre photos')]),
-        Object.keys(SONS).length > 0 && radio('mode', 'chant', [h('b', {}, 'Trouver au chant'), h('small', {}, 'un son, quatre noms')]))),
+        Object.keys(SONS).length > 0 && radio('mode', 'chant', [h('b', {}, 'Trouver au chant'), h('small', {}, 'un son, quatre noms')]),
+        radio('mode', 'carte', [h('b', {}, 'Retourner la carte'), h('small', {}, 'une photo, le nom au dos')]))),
       h('fieldset', {}, h('legend', {}, 'Nombre de questions'), h('div.choix.nombres', {}, NOMBRES.map(n => radio('nombre', n, String(n))))),
       h('fieldset', {}, h('legend', {}, 'Famille à réviser'), h('div.choix.familles', {},
         Object.entries(FAMILLES).flatMap(([k, f]) => [
@@ -591,6 +618,21 @@ function partie() {
   if (s && P.mode === 'chant') charger(SONS[s.id].p).catch(() => {});
   if (s) for (const c of P.mode !== 'photo' ? [s] : s.choix) charger(parId.get(c.id).photos[c.photo].p).catch(() => {});
 
+  if (P.mode === 'carte') {
+    const avis = h('div.avis', {}, h('button.oui', { type: 'button', id: 'bon', onclick: () => juger(true) }, '✓ Bon'), h('button.non', { type: 'button', id: 'faux', onclick: () => juger(false) }, '✕ Faux'));
+    const source = h('div.source', {}, credit(q));
+    const carte = h('button.carte', { type: 'button', id: 'carte', onclick: () => { q.vue = !q.vue; q.retournee = true; tourner(); } },
+      h('span.pivot', {}, h('span.face', {}, photo(q, ''), h('span.consigne', {}, 'Appuyez pour voir le nom')),
+        h('span.face.dos', {}, h('b', { lang: 'fr' }, o.nom), h('i', { lang: 'la' }, o.latin), h('span.consigne', {}, 'Appuyez pour revoir la photo'))));
+    const tourner = () => {
+      carte.classList.toggle('retournee', !!q.vue);
+      carte.setAttribute('aria-label', q.vue ? `${o.nom}. Revoir la photo` : q.retournee ? `Photo : ${o.nom}. Revoir le nom` : 'Oiseau à identifier. Retourner la carte pour voir le nom');
+      avis.classList.toggle('cache', !q.retournee); source.classList.toggle('cache', !q.retournee); // restent affichés si le joueur revient à la photo
+    };
+    tourner();
+    queueMicrotask(() => carte.focus({ preventScroll: true })); // Espace ou Entrée retourne la carte
+    return h('div.partie', {}, barre, h('div.scene.memo', {}, h('h1', {}, 'Quel est cet oiseau ?'), carte, source, avis));
+  }
   if (P.mode !== 'photo') return h('div.partie', {}, barre, h('div.scene.deux', {},
     P.mode === 'chant' && !fini ? lecteur(q.id) : photo(q, fini ? o.nom : 'Oiseau à identifier'),
     h('div', {}, h('h1', {}, P.mode === 'chant' ? 'Quel oiseau entendez-vous ?' : 'Quel est cet oiseau ?'),
@@ -614,13 +656,20 @@ function repondre(i) {
   const b = document.getElementById('suite');
   b.focus({ preventScroll: true }); b.scrollIntoView({ block: 'nearest' });
 }
+function juger(bon) {
+  const q = S.partie.questions[S.partie.i];
+  if (q.rep !== null || !q.retournee) return;
+  q.rep = bon ? 0 : 1; memoriser(q.id, bon); suite();
+}
 function suite() {
   if (S.partie.i === S.partie.questions.length - 1) return aller('bilan');
   S.partie.i++; aller('partie');
   if (S.partie.mode === 'chant') ecouter(S.partie.questions[S.partie.i].id);
 }
 addEventListener('keydown', e => {
-  if (S.vue === 'partie' && /^[1-4]$/.test(e.key) && !e.ctrlKey && !e.metaKey && !e.altKey) repondre(Number(e.key) - 1);
+  if (S.vue !== 'partie' || !/^[1-4]$/.test(e.key) || e.ctrlKey || e.metaKey || e.altKey) return;
+  if (S.partie.mode !== 'carte') repondre(Number(e.key) - 1);
+  else if (e.key < 3) juger(e.key === '1');
 });
 
 function bilan() {
@@ -643,7 +692,7 @@ function bilan() {
       h('div.fiches', {}, manques.map(id => {
         const o = parId.get(id), essais = rates.filter(q => q.id === id), q = essais[0];
         // Mode « nom » : la vignette n'apparaît que si l'oiseau a été manqué sur une seconde photo.
-        const ligne = (e, i) => { const c = e.choix[e.rep], x = parId.get(c.id); return h('div.erreur', {},
+        const ligne = (e, i) => { if (P.mode === 'carte') return i > 0 && e.photo !== q.photo && h('div.erreur', {}, photo(e, o.nom), h('p', {}, 'Manqué aussi sur cette photo')); const c = e.choix[e.rep], x = parId.get(c.id); return h('div.erreur', {},
           P.mode === 'photo' ? photo(c, x.nom) : P.mode === 'nom' && i > 0 && photo(e, o.nom),
           h('p', {}, P.mode === 'photo' ? 'Photo choisie : ' : 'Votre réponse : ', h('b', {}, x.nom)),
           auChant && SONS[x.id] && boutonSon(x.id, 'Comparer')); };
