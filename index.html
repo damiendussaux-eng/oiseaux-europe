@@ -76,6 +76,15 @@ legend{padding:0;margin-bottom:10px;font:600 19px/1.2 var(--titre)}
 
 .reglages .pied{position:sticky;bottom:0;padding-block:12px;margin-bottom:-12px;background:var(--bg)}
 
+.titre{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.muet{flex:none;display:grid;place-items:center;width:44px;height:44px;padding:0;border:0;border-radius:50%;background:var(--creux);color:inherit;cursor:pointer}
+.muet svg{width:24px;height:24px;fill:currentColor}
+.barre .muet,.score .muet{background:#ffffff26;color:#fff}
+.score{position:relative}.score .muet{position:absolute;top:12px;right:max(12px,3vw);z-index:1}
+.avec-icone{display:inline-flex;align-items:center;justify-content:center;gap:8px}
+.avec-icone svg{width:20px;height:20px;fill:currentColor}
+.fiches+.pied{margin-top:32px}
+
 /* partie */
 .partie{min-height:100%;display:flex;flex-direction:column}
 .barre{display:flex;align-items:center;gap:18px;padding:8px max(16px,3vw);background:var(--champ);color:#fff}
@@ -206,6 +215,8 @@ const NOMBRES = [5, 10, 15, 20];
 const CLE = 'quiz-oiseaux-reglages';
 const CLES_ERREURS = { photo: 'quiz-oiseaux-erreurs', chant: 'quiz-oiseaux-erreurs-chant' }; // deux listes : reconnaître à l'œil et à l'oreille s'apprennent séparément
 const MODES = ['nom', 'photo', 'chant'];
+const CLE_SON = 'quiz-oiseaux-son'; // « non » si le joueur a coupé le son
+const MUSIQUE = { titre: 'Forest', a: 'SoundAudio', u: 'https://commons.wikimedia.org/wiki/File:SoundAudio_-_Forest_(relaxing_music).opus', l: 'CC BY 3.0', lu: 'https://creativecommons.org/licenses/by/3.0' };
 const SONS = window.CHANTS ?? {}; // { id : { p: paquet, a, l, lu, u: crédit, o: forme du son } }
 const A_REUSSIR = 2; // bonnes réponses nécessaires pour qu'un oiseau manqué sorte de la liste
 
@@ -274,8 +285,9 @@ for (const ev of ['play', 'pause', 'ended', 'timeupdate']) audio.addEventListene
 const joue = id => enCours === id && !audio.paused && !audio.ended;
 const PANNE = "Le son n'a pas pu être chargé. Réessayez.";
 let message = '';
-async function ecouter(id) {
+async function ecouter(id, demande = false) {
   voulu = id; message = '';
+  if (!sonActif) { if (!demande) return signaler(); reglerSon(true); }
   try {
     const t = await charger(SONS[id].p);
     if (voulu !== id) return;
@@ -289,7 +301,9 @@ async function ecouter(id) {
   signaler();
 }
 function silence() { voulu = null; audio.pause(); }
-const DESSINS = { lire: 'M7 4v16l13-8z', pause: 'M6 4h4v16H6zM14 4h4v16h-4z' };
+const DESSINS = { lire: 'M7 4v16l13-8z', pause: 'M6 4h4v16H6zM14 4h4v16h-4z', maison: 'M12 3 2 12h3v9h5v-6h4v6h5v-9h3z',
+  son: 'M3 9v6h4l5 5V4L7 9zM14 7.97v8.06A4.5 4.5 0 0 0 14 7.97zM14 3.23v2.06a7 7 0 0 1 0 13.42v2.06a9 9 0 0 0 0-17.54z',
+  coupe: 'M3 9v6h4l5 5V4L7 9zM21.5 9.9 20.1 8.5 18 10.6l-2.1-2.1-1.4 1.4 2.1 2.1-2.1 2.1 1.4 1.4 2.1-2.1 2.1 2.1 1.4-1.4-2.1-2.1z' };
 function dessin(nom) {
   const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg'), p = document.createElementNS('http://www.w3.org/2000/svg', 'path');
   s.setAttribute('viewBox', '0 0 24 24'); s.setAttribute('aria-hidden', 'true'); p.setAttribute('d', DESSINS[nom]); s.append(p);
@@ -297,7 +311,7 @@ function dessin(nom) {
 }
 // Bouton d'écoute dont l'icône suit la lecture ; grand (question) ou petit avec un texte (réponses et bilan).
 function boutonSon(id, texte) {
-  const b = h(texte ? 'button.reecoute' : 'button.ecouter', { type: 'button', id: texte ? undefined : 'ecouter', onclick: () => joue(id) ? silence() : ecouter(id) });
+  const b = h(texte ? 'button.reecoute' : 'button.ecouter', { type: 'button', id: texte ? undefined : 'ecouter', onclick: () => joue(id) ? silence() : ecouter(id, true) });
   let avant;
   const maj = () => {
     if (avant !== undefined && !b.isConnected) return suivre.delete(maj);
@@ -319,7 +333,7 @@ function lecteur(id) {
     pose = true;
     const lu = enCours === id && audio.duration ? audio.currentTime / audio.duration : 0;
     barres.forEach((b, i) => b.classList.toggle('lu', lu > 0 && i / barres.length < lu));
-    const dit = message || (joue(id) ? 'Écoutez…' : lu > 0 ? 'Réécouter' : 'Écouter');
+    const dit = message || (!sonActif ? 'Le son est coupé. Appuyez sur lecture pour l’activer.' : joue(id) ? 'Écoutez…' : lu > 0 ? 'Réécouter' : 'Écouter');
     if (texte.textContent !== dit) texte.textContent = dit;
   };
   maj(); suivre.add(maj);
@@ -330,6 +344,50 @@ function creditSon(id) {
   return h('p.credit', {}, 'Son : ', h('a', { href: s.u, target: '_blank', rel: 'noopener' }, s.a || 'auteur non précisé'), ', ',
     s.lu ? h('a', { href: s.lu, target: '_blank', rel: 'noopener' }, s.l) : s.l, ' (extrait)');
 }
+
+/* ---------- son de l'application : musique d'ambiance et chants, un seul bouton ---------- */
+let sonActif = true;
+try { sonActif = localStorage.getItem(CLE_SON) !== 'non'; } catch { /* stockage indisponible : son actif */ }
+const musique = new Audio();
+musique.loop = true;
+let touche = false; // les navigateurs n'autorisent le son qu'après un premier geste
+// La musique se tait pendant une partie au chant, pendant l'écoute d'un oiseau et quand l'application passe à l'arrière-plan.
+const musiqueVoulue = () => sonActif && touche && !document.hidden && !(S.vue === 'partie' && S.partie.mode === 'chant') && (audio.paused || audio.ended);
+async function ambiance() {
+  if (!musiqueVoulue()) return musique.pause();
+  if (!musique.paused) return;
+  try {
+    if (!musique.src) { const { musique: m } = await charger('m1'); musique.src ||= m; }
+    if (musiqueVoulue()) await musique.play();
+  } catch { /* pas de réseau ou lecture refusée : nouvel essai au prochain geste */ }
+}
+function reglerSon(actif) {
+  sonActif = actif;
+  try { localStorage.setItem(CLE_SON, actif ? 'oui' : 'non'); } catch { /* sans gravité */ }
+  if (!actif) silence();
+  signaler(); ambiance();
+}
+for (const ev of ['play', 'pause', 'ended']) audio.addEventListener(ev, ambiance);
+document.addEventListener('visibilitychange', () => { if (document.hidden) silence(); ambiance(); });
+for (const ev of ['click', 'keydown']) addEventListener(ev, () => { touche = true; ambiance(); });
+function boutonMuet() {
+  const b = h('button.muet', { type: 'button', onclick: () => {
+    reglerSon(!sonActif);
+    const q = S.vue === 'partie' && S.partie.mode === 'chant' && S.partie.questions[S.partie.i];
+    if (sonActif && q && q.rep === null) ecouter(q.id); // question au chant en attente : on la fait entendre
+  } });
+  let avant;
+  const maj = () => {
+    if (avant !== undefined && !b.isConnected) return suivre.delete(maj);
+    if (sonActif === avant) return;
+    avant = sonActif;
+    b.replaceChildren(dessin(sonActif ? 'son' : 'coupe'));
+    b.setAttribute('aria-label', sonActif ? 'Couper le son' : 'Activer le son'); b.title = b.getAttribute('aria-label');
+  };
+  maj(); suivre.add(maj);
+  return b;
+}
+const boutonAccueil = () => h('button.second.avec-icone', { type: 'button', onclick: () => aller('accueil') }, dessin('maison'), 'Accueil');
 
 /* ---------- état ---------- */
 let S = { vue: 'accueil', reglages: { mode: 'nom', famille: 'toutes', groupe: 'tous', nombre: 10 }, partie: null };
@@ -419,7 +477,7 @@ const juste = q => q.rep !== null && q.choix[q.rep].id === q.id;
 
 /* ---------- vues ---------- */
 const VUES = { accueil, partie, bilan, credits };
-function aller(vue) { silence(); S.vue = vue; afficher(); scrollTo(0, 0); window.horsLigne?.vue(vue); }
+function aller(vue) { silence(); S.vue = vue; afficher(); scrollTo(0, 0); ambiance(); window.horsLigne?.vue(vue); }
 function afficher() { suivre.clear(); app.replaceChildren(VUES[S.vue]()); }
 
 function accueil() {
@@ -460,7 +518,7 @@ function accueil() {
   ajuster();
   return h('div.accueil', {}, vitrine,
     h('form.reglages', { onsubmit: e => e.preventDefault() },
-      h('div', {}, h('h1', {}, "Oiseaux d'Europe"), h('p', {}, `${OISEAUX.length} espèces à reconnaître en photo, dont ${Object.keys(SONS).length} aussi à l’oreille.`)),
+      h('div', {}, h('div.titre', {}, h('h1', {}, "Oiseaux d'Europe"), boutonMuet()), h('p', {}, `${OISEAUX.length} espèces à reconnaître en photo, dont ${Object.keys(SONS).length} aussi à l’oreille.`)),
       h('fieldset', {}, h('legend', {}, 'Mode de jeu'), h('div.choix.modes', {},
         radio('mode', 'nom', [h('b', {}, 'Trouver le nom'), h('small', {}, 'une photo, quatre noms')]),
         radio('mode', 'photo', [h('b', {}, 'Trouver la photo'), h('small', {}, 'un nom, quatre photos')]),
@@ -482,7 +540,7 @@ function partie() {
     h('button.lien', { type: 'button', onclick: () => aller('accueil') }, 'Quitter'),
     h('div.piste', { 'aria-hidden': 'true' }, P.questions.map((x, i) => h(i === P.i && !fini ? 'i.ici' : x.rep === null ? 'i' : juste(x) ? 'i.bon' : 'i.faux'))),
     h('span', {}, `${P.i + 1} / ${P.questions.length}`),
-    h('span', { 'aria-label': `${points} bonnes réponses` }, `${points} ✓`));
+    h('span', { 'aria-label': `${points} bonnes réponses` }, `${points} ✓`), boutonMuet());
   const etat = (c, i) => !fini ? '' : c.id === q.id ? '.bon' : i === q.rep ? '.faux' : '.reste';
   const dernier = P.i === P.questions.length - 1;
   const verdict = h('div.verdict', { role: 'status' }, fini && [
@@ -537,14 +595,14 @@ function bilan() {
   const pc = Math.round(100 * bons / n);
   const titre = pc === 100 ? 'Sans faute !' : pc >= 80 ? auChant ? 'Très bonne oreille' : 'Très bon coup d’œil' : pc >= 50 ? 'Bien parti' : 'À retravailler';
   return h('div', {},
-    h('section.score', {}, h('div', {}, h('p.pc', {}, `${pc} %`),
+    h('section.score', {}, boutonMuet(), h('div', {}, h('p.pc', {}, `${pc} %`),
       h('div', {}, h('h1', {}, titre),
         h('p', {}, `${bons} bonne${bons > 1 ? 's' : ''} réponse${bons > 1 ? 's' : ''} sur ${n} (${P.revision ? 'révision des oiseaux manqués' : libelle(P).replace(/^./, c => c.toLowerCase())}).`
           + (sortis ? ` ${sortis} oiseau${sortis > 1 ? 'x sortent' : ' sort'} de « Mes erreurs »${auChant ? ' au chant' : ''}.` : '')),
         h('div.pied', {},
           rates.length > 0 && h('button.principal', { type: 'button', id: 'rejouer-erreurs', onclick: () => reviser(manques) }, manques.length !== rates.length ? `Rejouer mes erreurs (${manques.length} oiseau${manques.length > 1 ? 'x' : ''})` : manques.length > 1 ? `Rejouer mes ${manques.length} erreurs` : 'Rejouer mon erreur'),
           h(rates.length ? 'button.second' : 'button.principal', { type: 'button', id: 'rejouer', onclick: commencer }, 'Nouvelle partie'),
-          h('button.second', { type: 'button', onclick: () => aller('accueil') }, 'Changer les réglages'))))),
+          boutonAccueil())))),
     rates.length > 0 && h('section.revoir', {}, h('h2', {}, manques.length > 1 ? `${manques.length} oiseaux à ${auChant ? 'réécouter' : 'revoir'}` : `Un oiseau à ${auChant ? 'réécouter' : 'revoir'}`),
       manques.every(id => memo[id]) && h('p', {}, manques.length > 1 ? `Ils sont gardés dans « Mes erreurs »${auChant ? ' du mode au chant' : ''}, sur l’accueil.` : `Il est gardé dans « Mes erreurs »${auChant ? ' du mode au chant' : ''}, sur l’accueil.`),
       h('div.fiches', {}, manques.map(id => {
@@ -557,13 +615,15 @@ function bilan() {
         return h('article.fiche', {}, photo(q, o.nom), h('h3', {}, o.nom), h('p.latin', {}, o.latin), auChant && boutonSon(id, 'Écouter'), essais.map(ligne),
           h('p', {}, h('a', { href: 'https://fr.wikipedia.org/wiki/' + encodeURIComponent(o.nom.replaceAll(' ', '_')), target: '_blank', rel: 'noopener' }, 'Article Wikipédia')),
           credit(q), auChant && creditSon(id));
-      }))));
+      })),
+      h('div.pied', {}, h('button.second', { type: 'button', onclick: commencer }, 'Nouvelle partie'), boutonAccueil())));
 }
 
 function credits() {
   return h('section.credits', {},
-    h('button.second', { type: 'button', onclick: () => aller('accueil') }, 'Retour'),
-    h('h1', {}, 'Crédits des photos et des chants'),
+    h('div.titre', {}, boutonAccueil(), boutonMuet()),
+    h('h1', {}, 'Crédits des photos, des chants et de la musique'),
+    h('p', {}, 'Musique : ', h('a', { href: MUSIQUE.u, target: '_blank', rel: 'noopener' }, `« ${MUSIQUE.titre} », ${MUSIQUE.a}`), ', ', h('a', { href: MUSIQUE.lu, target: '_blank', rel: 'noopener' }, MUSIQUE.l), ' (volume réduit, début et fin adoucis).'),
     h('p', {}, 'Les noms viennent de Wikipédia et les photos de Wikimedia Commons. Les sons viennent de Wikimedia Commons et de xeno-canto. Les photos ont été réduites ; les sons ont été coupés à dix secondes au plus, filtrés et mis au même volume. Chaque œuvre, extrait compris, reste sous la licence choisie par son auteur. Les licences « NC » interdisent tout usage commercial.'),
     h('ul', {}, OISEAUX.flatMap(o => [...o.photos.map((p, k) => credit({ id: o.id, photo: k })), ...(SONS[o.id] ? [creditSon(o.id)] : [])].map(c => { c.prepend(h('b', {}, o.nom), ' '); return h('li', {}, c); }))));
 }

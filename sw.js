@@ -1,6 +1,6 @@
 // Service worker : fait marcher le quiz sans connexion. Fichier produit par outils/8-application.ps1, ne pas modifier à la main.
 const FICHIERS = {
-  'index.html': ['69e21dad4e86', 38800],
+  'index.html': ['cb5c30863803', 42860],
   'data.js': ['110abaf48a45', 131623],
   'chants.js': ['f6014b403657', 70540],
   'horsligne.js': ['21eda5b56825', 6190],
@@ -43,6 +43,7 @@ const FICHIERS = {
   'paquets/c7.js': ['0b09d6a6559b', 856428],
   'paquets/c8.js': ['928d34511002', 852270],
   'paquets/c9.js': ['3da04a77eec3', 855867],
+  'paquets/m1.js': ['8c427c5eee7a', 2391541],
   'paquets/p1.js': ['21343519b0c4', 479867],
   'paquets/p10.js': ['dda50568d84e', 503050],
   'paquets/p11.js': ['6bd5baee4400', 344485],
@@ -109,7 +110,7 @@ const FICHIERS = {
   'paquets/p8.js': ['184a4d4477d2', 611035],
   'paquets/p9.js': ['05135425131d', 662305]
 }; // { chemin : [empreinte, octets] }
-const COQUE = 'oiseaux-coque-44fd4a4e8e', PAQUETS = 'oiseaux-paquets', POLICES = 'oiseaux-polices';
+const COQUE = 'oiseaux-coque-7a7cecf0a9', PAQUETS = 'oiseaux-paquets', POLICES = 'oiseaux-polices';
 const FEUILLE = 'https://fonts.googleapis.com/css2?family=Figtree:ital,wght@0,400;0,600;1,400&family=Gabarito:wght@600;800&display=swap';
 const base = new URL('./', self.location).href;
 const estPaquet = f => f.startsWith('paquets/');
