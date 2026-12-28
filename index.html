@@ -2,14 +2,14 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<title>Oiseaux d'Europe</title>
+<title>Quizozio</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:ital,wght@0,400;0,600;1,400&family=Gabarito:wght@600;800&display=swap">
-<meta name="description" content="Quiz gratuit pour apprendre à reconnaître 261 oiseaux d'Europe en photo et au chant. S'installe sur le téléphone et marche sans connexion.">
+<meta name="description" content="Quizozio, le jeu gratuit pour apprendre à reconnaître 261 oiseaux d'Europe en photo et au chant. S'installe sur le téléphone et marche sans connexion.">
 <meta name="theme-color" content="#0b5a72" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0a3746" media="(prefers-color-scheme: dark)">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Oiseaux">
+<meta name="apple-mobile-web-app-title" content="Quizozio">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="icones/icone-192.png">
 <link rel="apple-touch-icon" href="icones/icone-apple-180.png">
@@ -48,7 +48,8 @@ a{color:inherit}
 .accueil figcaption .credit{color:#d5e6ec}
 .reglages{padding:clamp(24px,3vw,44px) clamp(24px,4vw,56px);display:flex;flex-direction:column;justify-content:center;gap:22px;max-width:720px}
 .reglages h1{font-size:clamp(34px,4.6vw,52px)}
-.reglages h1+p{margin-top:8px;font-size:17px;color:var(--doux)}
+.sous-titre{margin-top:4px;font:600 clamp(19px,2vw,23px)/1.25 var(--titre);text-wrap:balance}
+.compte{margin-top:8px;color:var(--doux)}
 fieldset{border:0;padding:0;margin:0}
 legend{padding:0;margin-bottom:10px;font:600 19px/1.2 var(--titre)}
 .choix{display:grid;gap:10px}
@@ -577,7 +578,7 @@ function accueil() {
   ajuster();
   return h('div.accueil', {}, vitrine,
     h('form.reglages', { onsubmit: e => e.preventDefault() },
-      h('div', {}, h('div.titre', {}, h('h1', {}, "Oiseaux d'Europe"), boutonMuet()), h('p', {}, `${OISEAUX.length} espèces à reconnaître en photo, dont ${Object.keys(SONS).length} aussi à l’oreille.`)),
+      h('div', {}, h('div.titre', {}, h('h1', {}, 'Quizozio'), boutonMuet()), h('p.sous-titre', {}, 'Le jeu pour apprendre à reconnaître les oiseaux'), h('p.compte', {}, `${OISEAUX.length} espèces à reconnaître en photo, dont ${Object.keys(SONS).length} aussi à l’oreille.`)),
       h('fieldset', {}, h('legend', {}, 'Mode de jeu'), h('div.choix.modes', {},
         radio('mode', 'nom', [h('b', {}, 'Trouver le nom'), h('small', {}, 'une photo, quatre noms')]),
         radio('mode', 'photo', [h('b', {}, 'Trouver la photo'), h('small', {}, 'un nom, quatre photos')]),
