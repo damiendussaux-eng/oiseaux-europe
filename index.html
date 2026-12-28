@@ -245,7 +245,7 @@ const NOMBRES = [5, 10, 15, 20];
 const CLE = 'quiz-oiseaux-reglages';
 const CLES_ERREURS = { photo: 'quiz-oiseaux-erreurs', chant: 'quiz-oiseaux-erreurs-chant' }; // deux listes : reconnaître à l'œil et à l'oreille s'apprennent séparément
 const MODES = ['nom', 'photo', 'chant', 'carte'];
-const CLE_SON = 'quiz-oiseaux-son'; // « non » si le joueur a coupé le son
+const CLE_SON = 'quiz-oiseaux-son', CLE_PHOTOS = 'quiz-oiseaux-photos'; // « non » si le joueur a coupé le son
 // Ambiances au choix ; p = paquet ; nature = son en boucle dont le début et la fin se chevauchent. Préparées par outils/9-musique.ps1.
 const COMMONS = 'https://commons.wikimedia.org/wiki/File:', CC = 'https://creativecommons.org/';
 const AMBIANCES = {
@@ -480,7 +480,17 @@ function memoriser(id, bon) {
 
 /* ---------- tirage ---------- */
 const jumeaux = (a, b, mode) => JUMEAUX[sens(mode)].some(([x, y]) => (x === a && y === b) || (x === b && y === a));
-const cible = o => ({ id: o.id, photo: hasard(o.photos.length) });
+// Photos déjà montrées, par oiseau : une photo ne revient qu'après toutes les autres, pour reconnaître l'oiseau et pas l'image.
+let montrees = {};
+try { montrees = JSON.parse(localStorage.getItem(CLE_PHOTOS)) ?? {}; } catch { /* sans gravité */ }
+function photoSuivante(o) {
+  const n = o.photos.length, deja = Array.isArray(montrees[o.id]) ? montrees[o.id].filter(k => k < n) : [];
+  const vues = deja.length < n ? deja : n > 1 ? deja.slice(-1) : []; // toutes vues : on recommence, sans remontrer la dernière
+  const libres = o.photos.map((_, k) => k).filter(k => !vues.includes(k)), k = libres[hasard(libres.length)];
+  montrees[o.id] = [...vues, k];
+  return k;
+}
+const cible = o => ({ id: o.id, photo: photoSuivante(o) });
 // Oiseaux d'une famille, ou d'un seul groupe de passereaux.
 function oiseauxDe(famille, groupe) {
   return OISEAUX.filter(o => (famille === 'toutes' || o.f === famille) && (famille !== 'passereaux' || !GROUPES[groupe]?.g || GROUPES[groupe].g.includes(o.g)));
@@ -521,13 +531,12 @@ function reviser(ids) {
   lancer(S.partie.mode, S.partie.famille, S.partie.groupe, melange(ids.map(id => parId.get(id))), true);
 }
 function lancer(mode, famille, groupe, oiseaux, revision = false) {
-  const vues = new Map();
   S.partie = { mode, famille, groupe, revision, i: 0, questions: oiseaux.map(o => {
     const q = cible(o);
-    if (vues.has(o.id)) q.photo = (vues.get(o.id) + 1) % o.photos.length; // un oiseau qui revient change de photo
-    vues.set(o.id, q.photo);
-    return { ...q, choix: mode === 'carte' ? [] : melange([q, ...mauvaises(o, groupe, mode).map(cible)]), rep: null };
+    // Les photos des mauvaises réponses ne se voient que dans le mode « Trouver la photo ».
+    return { ...q, choix: mode === 'carte' ? [] : melange([q, ...mauvaises(o, groupe, mode).map(x => mode === 'photo' ? cible(x) : { id: x.id, photo: 0 })]), rep: null };
   }) };
+  try { localStorage.setItem(CLE_PHOTOS, JSON.stringify(montrees)); } catch { /* sans gravité */ }
   aller('partie');
   if (mode === 'chant') ecouter(S.partie.questions[0].id);
 }
@@ -711,7 +720,7 @@ function credits() {
     h('p', {}, 'Ambiances : ', Object.values(AMBIANCES).filter(x => x.p).flatMap((x, i) => [i ? ' ; ' : '', h('b', {}, x.nom), ' : ',
       x.melange ? 'mélange des deux précédents' : h('a', { href: COMMONS + encodeURI(x.u), target: '_blank', rel: 'noopener' }, `« ${x.titre} », ${x.a}`), ', ',
       x.lu ? h('a', { href: CC + x.lu, target: '_blank', rel: 'noopener' }, x.l) : x.l]), '. Ces enregistrements ont été coupés, filtrés et mis au même volume.'),
-    h('p', {}, 'Les noms viennent de Wikipédia et les photos de Wikimedia Commons. Les sons viennent de Wikimedia Commons et de xeno-canto. Les photos ont été réduites ; les sons ont été coupés à dix secondes au plus, filtrés et mis au même volume. Chaque œuvre, extrait compris, reste sous la licence choisie par son auteur. Les licences « NC » interdisent tout usage commercial.'),
+    h('p', {}, 'Les noms viennent de Wikipédia et les photos de Wikimedia Commons. Les sons viennent de Wikimedia Commons et de xeno-canto. Les photos ont été réduites, et quelques-unes recadrées ; les sons ont été coupés à dix secondes au plus, filtrés et mis au même volume. Chaque œuvre, extrait compris, reste sous la licence choisie par son auteur. Les licences « NC » interdisent tout usage commercial.'),
     h('ul', {}, OISEAUX.flatMap(o => [...o.photos.map((p, k) => credit({ id: o.id, photo: k })), ...(SONS[o.id] ? [creditSon(o.id)] : [])].map(c => { c.prepend(h('b', {}, o.nom), ' '); return h('li', {}, c); }))));
 }
 
