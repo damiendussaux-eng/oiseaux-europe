@@ -85,6 +85,10 @@ legend{padding:0;margin-bottom:10px;font:600 19px/1.2 var(--titre)}
 .avec-icone svg{width:20px;height:20px;fill:currentColor}
 .fiches+.pied{margin-top:32px}
 
+.choix.ambiances{display:flex;flex-wrap:wrap;gap:8px}
+.choix.ambiances label{min-height:44px;padding:10px 14px;font-weight:600}
+.aide{margin-top:8px;font-size:14px;color:var(--doux)}
+
 /* partie */
 .partie{min-height:100%;display:flex;flex-direction:column}
 .barre{display:flex;align-items:center;gap:18px;padding:8px max(16px,3vw);background:var(--champ);color:#fff}
@@ -216,7 +220,18 @@ const CLE = 'quiz-oiseaux-reglages';
 const CLES_ERREURS = { photo: 'quiz-oiseaux-erreurs', chant: 'quiz-oiseaux-erreurs-chant' }; // deux listes : reconnaître à l'œil et à l'oreille s'apprennent séparément
 const MODES = ['nom', 'photo', 'chant'];
 const CLE_SON = 'quiz-oiseaux-son'; // « non » si le joueur a coupé le son
-const MUSIQUE = { titre: 'Forest', a: 'SoundAudio', u: 'https://commons.wikimedia.org/wiki/File:SoundAudio_-_Forest_(relaxing_music).opus', l: 'CC BY 3.0', lu: 'https://creativecommons.org/licenses/by/3.0' };
+// Ambiances au choix ; p = paquet ; nature = son en boucle dont le début et la fin se chevauchent. Préparées par outils/9-musique.ps1.
+const COMMONS = 'https://commons.wikimedia.org/wiki/File:', CC = 'https://creativecommons.org/';
+const AMBIANCES = {
+  musique:  { nom: 'Musique douce', p: 'm1', titre: 'Forest', a: 'SoundAudio', u: 'SoundAudio_-_Forest_(relaxing_music).opus', l: 'CC BY 3.0', lu: 'licenses/by/3.0' },
+  guitare:  { nom: 'Guitare', p: 'm2', titre: 'Gymnopédie nº 1 (Satie)', a: 'Michael Laucke', u: 'Satie_Gymnopedie_No_1_performed_by_Michael_Laucke.flac', l: 'domaine public' },
+  lofi:     { nom: 'Lo-fi', p: 'm3', titre: 'Quiet Night', a: 'Purrple Cat', u: 'Purrple_Cat_-_Quiet_Night.ogg', l: 'CC BY 4.0', lu: 'licenses/by/4.0' },
+  ruisseau: { nom: 'Ruisseau', p: 'm4', nature: true, titre: 'ruisseau à Molln, Autriche', a: 'DrTrumpet', u: '2024-07-26_Molln_(Oberösterreich)_Bachlauf_plätschert_(Krumme_Steyerling_bei_Piesslingerstraße).wav', l: 'CC0', lu: 'publicdomain/zero/1.0' },
+  vent:     { nom: 'Vent', p: 'm5', nature: true, titre: 'vent dans une pinède, Suède', a: 'W.carter', u: 'Wind_in_Swedish_pine_forest_at_25_mps.ogg', l: 'CC BY-SA 4.0', lu: 'licenses/by-sa/4.0' },
+  deux:     { nom: 'Ruisseau et vent', p: 'm6', nature: true, melange: true, l: 'CC BY-SA 4.0', lu: 'licenses/by-sa/4.0' },
+  pluie:    { nom: 'Pluie', p: 'm7', nature: true, titre: 'Rain on leaves', a: 'Gravity Sound', u: 'Rain_on_leaves_(Gravity_Sound).wav', l: 'CC BY 4.0', lu: 'licenses/by/4.0' },
+  aucune:   { nom: 'Aucune' },
+};
 const SONS = window.CHANTS ?? {}; // { id : { p: paquet, a, l, lu, u: crédit, o: forme du son } }
 const A_REUSSIR = 2; // bonnes réponses nécessaires pour qu'un oiseau manqué sorte de la liste
 
@@ -348,19 +363,36 @@ function creditSon(id) {
 /* ---------- son de l'application : musique d'ambiance et chants, un seul bouton ---------- */
 let sonActif = true;
 try { sonActif = localStorage.getItem(CLE_SON) !== 'non'; } catch { /* stockage indisponible : son actif */ }
-const musique = new Audio();
-musique.loop = true;
+const CHEVAUCHE = 4;                           // secondes de fondu déjà présentes au début et à la fin des sons de nature
+const lecteurs = [new Audio(), new Audio()];   // deux lecteurs, pour qu'une boucle démarre avant la fin de l'autre
+let piste = 0, chargee = null;                 // lecteur en cours ; ambiance chargée
+const ambianceChoisie = () => AMBIANCES[S.reglages.ambiance] ? S.reglages.ambiance : 'musique';
 let touche = false; // les navigateurs n'autorisent le son qu'après un premier geste
 // La musique se tait pendant une partie au chant, pendant l'écoute d'un oiseau et quand l'application passe à l'arrière-plan.
-const musiqueVoulue = () => sonActif && touche && !document.hidden && !(S.vue === 'partie' && S.partie.mode === 'chant') && (audio.paused || audio.ended);
+const musiqueVoulue = () => sonActif && touche && ambianceChoisie() !== 'aucune' && !document.hidden && !(S.vue === 'partie' && S.partie.mode === 'chant') && (audio.paused || audio.ended);
+const taire = () => { for (const l of lecteurs) l.pause(); };
 async function ambiance() {
-  if (!musiqueVoulue()) return musique.pause();
-  if (!musique.paused) return;
+  if (!musiqueVoulue()) return taire();
+  const choix = ambianceChoisie();
+  if (chargee === choix && lecteurs.some(l => !l.paused)) return;
   try {
-    if (!musique.src) { const { musique: m } = await charger('m1'); musique.src ||= m; }
-    if (musiqueVoulue()) await musique.play();
+    if (chargee !== choix) {
+      taire();
+      const { musique: son } = await charger(AMBIANCES[choix].p);
+      if (ambianceChoisie() !== choix) return; // le joueur a déjà changé d'avis
+      if (chargee !== choix) { chargee = choix; piste = 0; lecteurs[0].src = son; if (AMBIANCES[choix].nature) lecteurs[1].src = son; }
+    }
+    if (musiqueVoulue()) await lecteurs[piste].play();
   } catch { /* pas de réseau ou lecture refusée : nouvel essai au prochain geste */ }
 }
+lecteurs.forEach((l, i) => {
+  l.addEventListener('timeupdate', () => {
+    if (i !== piste || l.paused || !AMBIANCES[chargee]?.nature || !(l.duration - l.currentTime <= CHEVAUCHE)) return; // durée encore inconnue : NaN
+    piste = 1 - i; lecteurs[piste].currentTime = 0;
+    lecteurs[piste].play().catch(() => { piste = i; }); // refusé : la boucle repartira simplement à la fin
+  });
+  l.addEventListener('ended', () => { if (i === piste && musiqueVoulue()) { l.currentTime = 0; l.play().catch(() => {}); } });
+});
 function reglerSon(actif) {
   sonActif = actif;
   try { localStorage.setItem(CLE_SON, actif ? 'oui' : 'non'); } catch { /* sans gravité */ }
@@ -390,7 +422,7 @@ function boutonMuet() {
 const boutonAccueil = () => h('button.second.avec-icone', { type: 'button', onclick: () => aller('accueil') }, dessin('maison'), 'Accueil');
 
 /* ---------- état ---------- */
-let S = { vue: 'accueil', reglages: { mode: 'nom', famille: 'toutes', groupe: 'tous', nombre: 10 }, partie: null };
+let S = { vue: 'accueil', reglages: { mode: 'nom', famille: 'toutes', groupe: 'tous', nombre: 10, ambiance: 'musique' }, partie: null };
 try {
   const r = JSON.parse(localStorage.getItem(CLE));
   if (r && FAMILLES[r.famille] && NOMBRES.includes(r.nombre) && MODES.includes(r.mode)) S.reglages = { ...r, groupe: GROUPES[r.groupe] ? r.groupe : 'tous' };
@@ -484,6 +516,7 @@ function accueil() {
   const r = S.reglages;
   const erreurs = jouables(r.mode, 'erreurs'), auChant = r.mode === 'chant';
   if (r.famille === 'erreurs' && !erreurs.length) r.famille = 'toutes';
+  r.ambiance = ambianceChoisie();
   const vitrine = h('figure.cadre');
   const montrer = () => {
     const o = r.famille === 'erreurs' ? erreurs.at(-1) : parNom.get((r.famille === 'passereaux' && GROUPES[r.groupe].vitrine) || FAMILLES[r.famille].vitrine) ?? OISEAUX[0], c = { id: o.id, photo: 0 };
@@ -493,7 +526,7 @@ function accueil() {
   montrer();
   const radio = (nom, valeur, contenu) => h('label', {},
     h('input', { type: 'radio', name: nom, id: `${nom}-${valeur}`, value: valeur, checked: String(r[nom]) === String(valeur), disabled: valeur === 'erreurs' && !erreurs.length,
-      onchange: () => { r[nom] = nom === 'nombre' ? Number(valeur) : valeur; retenir(); if (nom === 'mode') { afficher(); return document.getElementById(`mode-${valeur}`).focus({ preventScroll: true }); } ajuster(); if (nom === 'famille' || nom === 'groupe') montrer(); } }), contenu);
+      onchange: () => { r[nom] = nom === 'nombre' ? Number(valeur) : valeur; retenir(); if (nom === 'ambiance') return valeur !== 'aucune' && !sonActif ? reglerSon(true) : ambiance(); if (nom === 'mode') { afficher(); return document.getElementById(`mode-${valeur}`).focus({ preventScroll: true }); } ajuster(); if (nom === 'famille' || nom === 'groupe') montrer(); } }), contenu);
   const note = h('p', { id: 'note-groupe', role: 'status' });
   const groupes = h('fieldset.groupes', {}, h('legend', {}, 'Groupe de passereaux'),
     h('div', {}, Object.entries(GROUPES).map(([k, g]) => radio('groupe', k, g.nom))), note);
@@ -528,6 +561,8 @@ function accueil() {
         Object.entries(FAMILLES).flatMap(([k, f]) => [
           radio('famille', k, [h('b', {}, f.nom), h('small', {}, k !== 'erreurs' ? f.detail : erreurs.length > 1 ? `${erreurs.length} oiseaux à ${auChant ? 'réécouter' : 'revoir'}` : erreurs.length ? `1 oiseau à ${auChant ? 'réécouter' : 'revoir'}` : 'aucune pour le moment')]),
           k === 'passereaux' && groupes, k === 'erreurs' && panneauErreurs]))),
+      h('fieldset', {}, h('legend', {}, 'Ambiance sonore'), h('div.choix.ambiances', {}, Object.entries(AMBIANCES).map(([k, x]) => radio('ambiance', k, x.nom))),
+        h('p.aide', {}, 'Elle se tait pendant les parties au chant.')),
       window.horsLigne?.panneau,
       h('div.pied', {}, h('button.principal', { type: 'submit', id: 'commencer', onclick: e => { e.preventDefault(); commencer(); } }, 'Commencer'),
         h('button.lien', { type: 'button', onclick: () => aller('credits') }, 'Crédits'))));
@@ -622,8 +657,10 @@ function bilan() {
 function credits() {
   return h('section.credits', {},
     h('div.titre', {}, boutonAccueil(), boutonMuet()),
-    h('h1', {}, 'Crédits des photos, des chants et de la musique'),
-    h('p', {}, 'Musique : ', h('a', { href: MUSIQUE.u, target: '_blank', rel: 'noopener' }, `« ${MUSIQUE.titre} », ${MUSIQUE.a}`), ', ', h('a', { href: MUSIQUE.lu, target: '_blank', rel: 'noopener' }, MUSIQUE.l), ' (volume réduit, début et fin adoucis).'),
+    h('h1', {}, 'Crédits des photos, des chants et des ambiances'),
+    h('p', {}, 'Ambiances : ', Object.values(AMBIANCES).filter(x => x.p).flatMap((x, i) => [i ? ' ; ' : '', h('b', {}, x.nom), ' : ',
+      x.melange ? 'mélange des deux précédents' : h('a', { href: COMMONS + encodeURI(x.u), target: '_blank', rel: 'noopener' }, `« ${x.titre} », ${x.a}`), ', ',
+      x.lu ? h('a', { href: CC + x.lu, target: '_blank', rel: 'noopener' }, x.l) : x.l]), '. Ces enregistrements ont été coupés, filtrés et mis au même volume.'),
     h('p', {}, 'Les noms viennent de Wikipédia et les photos de Wikimedia Commons. Les sons viennent de Wikimedia Commons et de xeno-canto. Les photos ont été réduites ; les sons ont été coupés à dix secondes au plus, filtrés et mis au même volume. Chaque œuvre, extrait compris, reste sous la licence choisie par son auteur. Les licences « NC » interdisent tout usage commercial.'),
     h('ul', {}, OISEAUX.flatMap(o => [...o.photos.map((p, k) => credit({ id: o.id, photo: k })), ...(SONS[o.id] ? [creditSon(o.id)] : [])].map(c => { c.prepend(h('b', {}, o.nom), ' '); return h('li', {}, c); }))));
 }
