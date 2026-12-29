@@ -5,7 +5,7 @@
 <title>Quizozio</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:ital,wght@0,400;0,600;1,400&family=Gabarito:wght@600;800&display=swap">
-<meta name="description" content="Quizozio, le jeu gratuit pour apprendre à reconnaître 261 oiseaux d'Europe en photo et au chant. S'installe sur le téléphone et marche sans connexion.">
+<meta name="description" content="Quizozio, le jeu gratuit pour apprendre à reconnaître 346 oiseaux d'Europe en photo et au chant. S'installe sur le téléphone et marche sans connexion.">
 <meta name="theme-color" content="#0b5a72" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0a3746" media="(prefers-color-scheme: dark)">
 <meta name="mobile-web-app-capable" content="yes">
@@ -267,16 +267,23 @@ const GROUPES = {
   tous:        { nom: 'Tous' },
   mesanges:    { nom: 'Mésanges et grimpeurs',      court: 'mésanges, sittelle, grimpereau…',          g: ['mesanges', 'grimpeurs'],    vitrine: 'Mésange huppée' },
   fringilles:  { nom: 'Fringilles',                 court: 'pinsons, chardonneret, verdier…',          g: ['fringilles'],               vitrine: 'Chardonneret élégant' },
-  bruants:     { nom: 'Bruants et moineaux',        court: 'bruants, moineaux, accenteur',             g: ['bruants'],                  vitrine: 'Bruant jaune' },
+  bruants:     { nom: 'Bruants et moineaux',        court: 'bruants, moineaux, accenteurs',             g: ['bruants'],                  vitrine: 'Bruant jaune' },
   grives:      { nom: 'Merles, grives et pies-grièches', court: 'aussi étourneau, loriot, jaseur, cincle', g: ['grives', 'piesgrieches'], vitrine: 'Grive litorne' },
   rougegorges: { nom: 'Rouge-gorge et gobemouches', court: 'aussi rougequeues, rossignol, tariers…',   g: ['rougegorges'],              vitrine: 'Rouge-gorge familier' },
-  fauvettes:   { nom: 'Fauvettes et roitelets',     court: 'aussi pouillot, rousserolle, troglodyte…', g: ['fauvettes'],                vitrine: 'Roitelet à triple bandeau' },
-  hirondelles: { nom: 'Hirondelles et alouettes',   court: 'aussi bergeronnettes et pipit',            g: ['hirondelles', 'alouettes'], vitrine: 'Hirondelle rustique' },
+  fauvettes:   { nom: 'Fauvettes et roitelets',     court: 'aussi pouillots, rousserolles, troglodyte…', g: ['fauvettes'],                vitrine: 'Roitelet à triple bandeau' },
+  hirondelles: { nom: 'Hirondelles et alouettes',   court: 'aussi bergeronnettes et pipits',            g: ['hirondelles', 'alouettes'], vitrine: 'Hirondelle rustique' },
   corvides:    { nom: 'Corvidés',                   court: 'corneilles, pie, geai, choucas…',          g: ['corvides'],                 vitrine: 'Geai des chênes' },
 };
 // Espèces trop semblables, à l'œil ou à l'oreille : jamais proposées ensemble dans une même question.
 const JUMEAUX = {
-  photo: [['Sterne pierregarin', 'Sterne arctique'], ['Goéland argenté', 'Goéland leucophée'], ['Corneille noire', 'Grand Corbeau']],
+  photo: [['Sterne pierregarin', 'Sterne arctique'], ['Goéland argenté', 'Goéland leucophée'], ['Corneille noire', 'Grand Corbeau'],
+    // sosies que seule une photo choisie exprès permet de départager : le mode « Identifier les paires » est fait pour eux
+    ['Bergeronnette grise', 'Bergeronnette de Yarrell'], ['Grimpereau des jardins', 'Grimpereau des bois'], ['Mésange nonnette', 'Mésange boréale'], ['Pouillot véloce', 'Pouillot fitis'],
+    ['Rousserolle effarvatte', 'Rousserolle verderolle'], ['Martinet noir', 'Martinet pâle'], ['Puffin yelkouan', 'Puffin des Baléares'], ['Puffin des Anglais', 'Puffin yelkouan'],
+    ['Puffin des Anglais', 'Puffin des Baléares'], ['Goéland pontique', 'Goéland argenté'], ['Goéland pontique', 'Goéland leucophée'], ['Goéland bourgmestre', 'Goéland à ailes blanches'],
+    ['Moineau cisalpin', 'Moineau domestique'], ['Faucon crécerellette', 'Faucon crécerelle'], ['Busard pâle', 'Busard cendré'], ['Busard pâle', 'Busard Saint-Martin'], ['Gobemouche à collier', 'Gobemouche noir'],
+    ['Pipit spioncelle', 'Pipit maritime'], ['Pipit farlouse', 'Pipit des arbres'], ['Pipit de Richard', 'Pipit rousseline'], ['Sterne de Dougall', 'Sterne pierregarin'], ['Sterne de Dougall', 'Sterne arctique'],
+    ['Pie-grièche méridionale', 'Pie-grièche grise'], ['Marouette de Baillon', 'Marouette poussin'], ['Labbe pomarin', 'Labbe parasite'], ['Oie des moissons', 'Oie à bec court']],
   chant: [['Sterne pierregarin', 'Sterne arctique'], ['Goéland argenté', 'Goéland leucophée'], ['Corneille noire', 'Corneille mantelée'], ['Buse variable', 'Buse pattue'],
     ['Goéland argenté', 'Goéland brun'], ['Goéland leucophée', 'Goéland brun'], ['Busard Saint-Martin', 'Busard cendré']],
 };
@@ -305,7 +312,7 @@ const A_REUSSIR = { photo: 2, chant: 2, paires: 3 }; // bonnes réponses nécess
 const app = document.getElementById('app');
 const parId = new Map(OISEAUX.map(o => [o.id, o]));
 const parNom = new Map(OISEAUX.map(o => [o.nom, o]));
-// Mode « Identifier les paires » (paires.js) : des oiseaux et des plumages en plus, réservés à ce mode, et les paires du guide.
+// Mode « Identifier les paires » (paires.js) : des plumages en plus, réservés à ce mode, et les paires du guide.
 const fiches = new Map([...OISEAUX, ...(window.PAIRES?.fiches ?? [])].map(o => [o.id, o]));
 const SOSIES = (window.PAIRES?.liste ?? []).map(p => {
   const cotes = [p.a, p.b].map(x => ({ x, o: fiches.get(x.o) ?? fiches.get(x.ph[0][0]) })).map(({ x, o }) => ({ id: `${x.o}:${x.q ?? ''}`, oiseau: o, nom: o.nom + (x.q ? ` (${x.q})` : ''), criteres: x.c.split(' ; '),
@@ -350,7 +357,7 @@ function photo({ id, photo: k }, alt) {
     cadre.replaceChildren();
     charger(p.p).then(t => {
       const img = h('img', { alt });
-      img.src = t[`${id}-${p.n ?? k + 1}`];
+      img.src = t[p.c ?? `${id}-${p.n ?? k + 1}`];
       cadre.replaceChildren(img);
     }).catch(() => {
       // Dans une tuile (déjà un bouton) on ne met pas de bouton imbriqué : simple texte, nouvel essai automatique.
@@ -567,11 +574,11 @@ function jouables(mode, famille, groupe) {
 const libelle = P => P.famille === 'passereaux' && GROUPES[P.groupe]?.g ? GROUPES[P.groupe].nom : FAMILLES[P.famille].nom;
 function mauvaises(o, groupe, mode) {
   // Deux oiseaux du même sous-groupe si possible (une mésange parmi des mésanges), le reste dans le groupe révisé ou la famille.
-  const pris = [];
+  const pris = [], sons = x => mode !== 'chant' || SONS[x.id]; // au chant, on ne propose que des oiseaux qui ont un enregistrement
   const libre = x => x !== o && !pris.includes(x) && ![o, ...pris].some(y => jumeaux(x.nom, y.nom, mode));
   const prendre = (liste, max) => { for (const x of melange(liste)) { if (pris.length >= max) break; if (libre(x)) pris.push(x); } };
-  prendre(OISEAUX.filter(x => x.g === o.g), 2);
-  prendre(oiseauxDe(o.f, groupe), 3);
+  prendre(OISEAUX.filter(x => x.g === o.g && sons(x)), 2);
+  prendre(oiseauxDe(o.f, groupe).filter(sons), 3);
   return pris;
 }
 // Chaque oiseau passe une fois ; si le groupe est plus petit que la partie, on refait un tour, jamais deux fois le même à la suite.
@@ -654,7 +661,7 @@ function accueil() {
   ajuster();
   return h('div.accueil', {}, vitrine,
     h('form.reglages', { onsubmit: e => e.preventDefault() },
-      h('div', {}, h('div.titre', {}, h('h1', {}, 'Quizozio'), boutonMuet()), h('p.sous-titre', {}, 'Le jeu pour apprendre à reconnaître les oiseaux'), h('p.compte', {}, `${OISEAUX.length} espèces à reconnaître en photo, dont ${Object.keys(SONS).length} aussi à l’oreille${SOSIES.length ? `, et ${SOSIES.length} paires de sosies` : ''}.`)),
+      h('div', {}, h('div.titre', {}, h('h1', {}, 'Quizozio'), boutonMuet()), h('p.sous-titre', {}, 'Le jeu pour apprendre à reconnaître les oiseaux'), h('p.compte', {}, `${OISEAUX.length} oiseaux à reconnaître en photo, dont ${Object.keys(SONS).length} aussi à l’oreille${SOSIES.length ? `, et ${SOSIES.length} paires de sosies` : ''}.`)),
       h('fieldset', {}, h('legend', {}, 'Mode de jeu'), h('div.choix.modes', {},
         choixMode('nom', 'Trouver le nom', 'une photo, quatre noms'), choixMode('photo', 'Trouver la photo', 'un nom, quatre photos'),
         Object.keys(SONS).length > 0 && choixMode('chant', 'Trouver au chant', 'un son, quatre noms'), choixMode('carte', 'Retourner la carte', 'une photo, le nom au dos'),
