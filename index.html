@@ -4,7 +4,6 @@
 <meta charset="utf-8">
 <title>Quizozio</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:ital,wght@0,400;0,600;1,400&family=Gabarito:wght@600;800&display=swap">
 <meta name="description" content="Quizozio, le jeu gratuit pour apprendre à reconnaître 346 oiseaux d'Europe en photo et au chant. S'installe sur le téléphone et marche sans connexion.">
 <meta name="theme-color" content="#0b5a72" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0a3746" media="(prefers-color-scheme: dark)">
@@ -13,6 +12,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="icones/icone-192.png">
 <link rel="apple-touch-icon" href="icones/icone-apple-180.png">
+<link rel="stylesheet" href="polices.css">
 <link rel="stylesheet" href="horsligne.css">
 <style>
 :root{color-scheme:light dark;
@@ -809,6 +809,7 @@ function credits() {
   return h('section.credits', {},
     h('div.titre', {}, boutonAccueil(), boutonMuet()),
     h('h1', {}, 'Crédits des photos, des chants et des ambiances'),
+    h('p', {}, 'Quizozio ne vous demande aucune donnée personnelle : ', h('a', { href: 'confidentialite.html' }, 'politique de confidentialité'), '. Polices d’écriture : Figtree et Gabarito, sous licence ', h('a', { href: 'polices/OFL-figtree.txt', target: '_blank', rel: 'noopener' }, 'SIL Open Font 1.1'), '.'),
     h('p', {}, 'Ambiances : ', Object.values(AMBIANCES).filter(x => x.p).flatMap((x, i) => [i ? ' ; ' : '', h('b', {}, x.nom), ' : ',
       x.melange ? 'mélange des deux précédents' : h('a', { href: COMMONS + encodeURI(x.u), target: '_blank', rel: 'noopener' }, `« ${x.titre} », ${x.a}`), ', ',
       x.lu ? h('a', { href: CC + x.lu, target: '_blank', rel: 'noopener' }, x.l) : x.l]), '. Ces enregistrements ont été coupés, filtrés et mis au même volume.'),

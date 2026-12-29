@@ -1,12 +1,20 @@
 // Service worker : fait marcher le quiz sans connexion. Fichier produit par outils/8-application.ps1, ne pas modifier à la main.
 const FICHIERS = {
-  'index.html': ['37faa49dccbb', 62250],
-  'data.js': ['f5c7c68b1b95', 452882],
+  'index.html': ['910e8b4e97c4', 62462],
+  'data.js': ['8851d0153b32', 451683],
   'chants.js': ['861098d010c0', 92224],
-  'paires.js': ['7687dc390769', 92423],
+  'paires.js': ['6188394346c1', 92313],
   'horsligne.js': ['21eda5b56825', 6190],
   'horsligne.css': ['b72bb8fdd9a9', 666],
+  'polices.css': ['2e7896996b3e', 1994],
+  'confidentialite.html': ['20dbf40103d0', 4848],
   'manifest.webmanifest': ['d084e969feb7', 623],
+  'polices/figtree.woff2': ['8330490a01c6', 20184],
+  'polices/figtree-ext.woff2': ['f153aa07c1b1', 10228],
+  'polices/figtree-italique.woff2': ['70f0a9eff296', 11828],
+  'polices/figtree-italique-ext.woff2': ['645ade1c9578', 6252],
+  'polices/gabarito.woff2': ['3f5e6ec227ca', 34320],
+  'polices/gabarito-ext.woff2': ['6ec63e9aedc0', 12220],
   'icones/icone-192.png': ['07700a818593', 4789],
   'icones/icone-512.png': ['374a34607d85', 13664],
   'icones/icone-apple-180.png': ['4b9d728801e9', 3481],
@@ -375,8 +383,7 @@ const FICHIERS = {
   'paquets/p98.js': ['ed5e5a7fafcb', 579568],
   'paquets/p99.js': ['68f842953956', 355490]
 }; // { chemin : [empreinte, octets] }
-const COQUE = 'oiseaux-coque-d562bc1ed0', PAQUETS = 'oiseaux-paquets', POLICES = 'oiseaux-polices';
-const FEUILLE = 'https://fonts.googleapis.com/css2?family=Figtree:ital,wght@0,400;0,600;1,400&family=Gabarito:wght@600;800&display=swap';
+const COQUE = 'oiseaux-coque-044a5ca3fa', PAQUETS = 'oiseaux-paquets';
 const base = new URL('./', self.location).href;
 const estPaquet = f => f.startsWith('paquets/');
 const cle = f => `${base}${f}?v=${FICHIERS[f][0]}`; // l'empreinte dans l'adresse : jamais un ancien paquet avec une nouvelle liste
@@ -388,20 +395,10 @@ self.addEventListener('install', e => e.waitUntil((async () => {
     if (!r.ok) throw new Error(f);
     await c.put(base + f, r);
   }));
-  await polices().catch(() => {}); // sans elles, le quiz prend les polices du téléphone
 })()));
 
-async function polices() {
-  const c = await caches.open(POLICES), r = await fetch(FEUILLE);
-  if (!r.ok) return;
-  const css = await r.clone().text();
-  await c.put(FEUILLE, r);
-  const adresses = [...css.matchAll(/\/\* latin \*\/[^}]*?url\((https:[^)]+)\)/g)].map(m => m[1]);
-  await Promise.all([...new Set(adresses)].map(async u => { if (!await c.match(u)) { const p = await fetch(u); if (p.ok) await c.put(u, p); } }));
-}
-
 self.addEventListener('activate', e => e.waitUntil((async () => {
-  for (const n of await caches.keys()) if (n.startsWith('oiseaux-coque-') && n !== COQUE) await caches.delete(n);
+  for (const n of await caches.keys()) if (n.startsWith('oiseaux-coque-') && n !== COQUE || n === 'oiseaux-polices') await caches.delete(n); // les polices sont dans la coque depuis le 29/12/2026
   const garder = new Set(Object.keys(FICHIERS).filter(estPaquet).map(cle)), c = await caches.open(PAQUETS);
   for (const r of await c.keys()) if (!garder.has(r.url)) await c.delete(r);
   await self.clients.claim();
@@ -410,8 +407,6 @@ self.addEventListener('activate', e => e.waitUntil((async () => {
 self.addEventListener('fetch', e => {
   const { request } = e, u = new URL(request.url);
   if (request.method !== 'GET') return;
-  if (u.origin === 'https://fonts.googleapis.com' || u.origin === 'https://fonts.gstatic.com')
-    return e.respondWith((async () => (await caches.match(request.url, { cacheName: POLICES })) ?? fetch(request))());
   if (!u.href.startsWith(base)) return;
   const f = u.href.slice(base.length).replace(/[?#].*$/, '') || 'index.html';
   if (!FICHIERS[f]) return;
