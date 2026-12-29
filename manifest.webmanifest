@@ -1,7 +1,7 @@
 {
   "name": "Quizozio",
   "short_name": "Quizozio",
-  "description": "Le jeu pour apprendre à reconnaître 346 oiseaux d'Europe en photo et au chant.",
+  "description": "Le jeu pour apprendre à reconnaître 346 oiseaux d'Europe en photo et au chant. The game for learning to recognise 346 European birds.",
   "lang": "fr",
   "start_url": "./",
   "scope": "./",

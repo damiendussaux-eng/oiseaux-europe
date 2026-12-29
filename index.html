@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <title>Quizozio</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="Quizozio, le jeu gratuit pour apprendre à reconnaître 346 oiseaux d'Europe en photo et au chant. S'installe sur le téléphone et marche sans connexion.">
+<meta name="description" content="Quizozio, le jeu gratuit pour apprendre à reconnaître 346 oiseaux d'Europe en photo et au chant. S'installe sur le téléphone et marche sans connexion. In English too: learn to recognise 346 European birds from photos and songs.">
 <meta name="theme-color" content="#0b5a72" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0a3746" media="(prefers-color-scheme: dark)">
 <meta name="mobile-web-app-capable" content="yes">
@@ -88,6 +88,9 @@ legend{padding:0;margin-bottom:10px;font:600 19px/1.2 var(--titre)}
 .titre{display:flex;align-items:center;justify-content:space-between;gap:12px}
 .muet{flex:none;display:grid;place-items:center;width:44px;height:44px;padding:0;border:0;border-radius:50%;background:var(--creux);color:inherit;cursor:pointer}
 .muet svg{width:24px;height:24px;fill:currentColor}
+.outils{display:flex;align-items:center;gap:8px}
+.langue{min-height:44px;padding:0 16px;border:0;border-radius:22px;background:var(--creux);font-weight:600}
+.mentions{padding-top:4px;font-size:14px;color:var(--doux)}
 .barre .muet,.score .muet{background:#ffffff26;color:#fff}
 .score{position:relative}.score .muet{position:absolute;top:12px;right:max(12px,3vw);z-index:1}
 .avec-icone{display:inline-flex;align-items:center;justify-content:center;gap:8px}
@@ -250,29 +253,40 @@ legend{padding:0;margin-bottom:10px;font:600 19px/1.2 var(--titre)}
 <script src="chants.js"></script>
 <script src="horsligne.js"></script>
 <script src="paires.js"></script>
+<script src="anglais.js"></script>
 <script>
 {
+/* ---------- langue : celle que le joueur a choisie, sinon celle de l'appareil (anglais si elle n'est ni l'une ni l'autre) ---------- */
+const CLE_LANGUE = 'quiz-oiseaux-langue';
+let langue = null;
+try { langue = localStorage.getItem(CLE_LANGUE); } catch { /* stockage indisponible */ }
+if (langue !== 'fr' && langue !== 'en') langue = (navigator.languages ?? [navigator.language]).map(x => x.slice(0, 2).toLowerCase()).find(x => x === 'fr' || x === 'en') ?? 'en';
+const L = window.L = (fr, en) => langue === 'en' ? en : fr; // aussi utilisée par horsligne.js
+const txt = x => Array.isArray(x) ? L(...x) : x;            // [français, anglais] ou texte commun aux deux
+document.documentElement.lang = langue;
+
+// Les noms d'oiseaux du code (vitrines, sosies) sont toujours les noms français de data.js ; anglais.js donne leur traduction.
 const FAMILLES = {
-  toutes:     { nom: 'Toutes les familles',     detail: 'un mélange de tous les oiseaux',          vitrine: "Martin-pêcheur d'Europe" },
-  erreurs:    { nom: 'Mes erreurs',             detail: '' },
-  eau:        { nom: "Oiseaux d'eau",           detail: 'canards, cygnes, grèbes…',                vitrine: 'Canard mandarin' },
-  passereaux: { nom: 'Passereaux',              detail: 'mésanges, merles, corneilles…',           vitrine: 'Mésange bleue' },
-  rapaces:    { nom: 'Rapaces',                 detail: 'aigles, faucons, chouettes…',             vitrine: 'Hibou grand-duc' },
-  echassiers: { nom: 'Échassiers et limicoles', detail: 'hérons, cigognes, bécasseaux…',           vitrine: 'Flamant rose' },
-  marins:     { nom: 'Oiseaux marins',          detail: 'goélands, sternes, macareux…',            vitrine: 'Macareux moine' },
-  autres:     { nom: 'Pics, pigeons et autres', detail: 'guêpiers, coucous, perdrix…',             vitrine: "Guêpier d'Europe" },
+  toutes:     { nom: ['Toutes les familles', 'All families'],                  detail: ['un mélange de tous les oiseaux', 'a mix of all the birds'],  vitrine: "Martin-pêcheur d'Europe" },
+  erreurs:    { nom: ['Mes erreurs', 'My mistakes'],                           detail: '' },
+  eau:        { nom: ["Oiseaux d'eau", 'Waterbirds'],                          detail: ['canards, cygnes, grèbes…', 'ducks, swans, grebes…'],         vitrine: 'Canard mandarin' },
+  passereaux: { nom: ['Passereaux', 'Songbirds'],                              detail: ['mésanges, merles, corneilles…', 'tits, thrushes, crows…'],   vitrine: 'Mésange bleue' },
+  rapaces:    { nom: ['Rapaces', 'Birds of prey'],                             detail: ['aigles, faucons, chouettes…', 'eagles, falcons, owls…'],     vitrine: 'Hibou grand-duc' },
+  echassiers: { nom: ['Échassiers et limicoles', 'Herons, storks and waders'], detail: ['hérons, cigognes, bécasseaux…', 'cranes, plovers, sandpipers…'], vitrine: 'Flamant rose' },
+  marins:     { nom: ['Oiseaux marins', 'Seabirds'],                           detail: ['goélands, sternes, macareux…', 'gulls, terns, puffins…'],     vitrine: 'Macareux moine' },
+  autres:     { nom: ['Pics, pigeons et autres', 'Woodpeckers, pigeons and more'], detail: ['guêpiers, coucous, perdrix…', 'bee-eaters, cuckoos, partridges…'], vitrine: "Guêpier d'Europe" },
 };
 // Groupes de passereaux ; g = sous-groupes de data.js réunis.
 const GROUPES = {
-  tous:        { nom: 'Tous' },
-  mesanges:    { nom: 'Mésanges et grimpeurs',      court: 'mésanges, sittelle, grimpereau…',          g: ['mesanges', 'grimpeurs'],    vitrine: 'Mésange huppée' },
-  fringilles:  { nom: 'Fringilles',                 court: 'pinsons, chardonneret, verdier…',          g: ['fringilles'],               vitrine: 'Chardonneret élégant' },
-  bruants:     { nom: 'Bruants et moineaux',        court: 'bruants, moineaux, accenteurs',             g: ['bruants'],                  vitrine: 'Bruant jaune' },
-  grives:      { nom: 'Merles, grives et pies-grièches', court: 'aussi étourneau, loriot, jaseur, cincle', g: ['grives', 'piesgrieches'], vitrine: 'Grive litorne' },
-  rougegorges: { nom: 'Rouge-gorge et gobemouches', court: 'aussi rougequeues, rossignol, tariers…',   g: ['rougegorges'],              vitrine: 'Rouge-gorge familier' },
-  fauvettes:   { nom: 'Fauvettes et roitelets',     court: 'aussi pouillots, rousserolles, troglodyte…', g: ['fauvettes'],                vitrine: 'Roitelet à triple bandeau' },
-  hirondelles: { nom: 'Hirondelles et alouettes',   court: 'aussi bergeronnettes et pipits',            g: ['hirondelles', 'alouettes'], vitrine: 'Hirondelle rustique' },
-  corvides:    { nom: 'Corvidés',                   court: 'corneilles, pie, geai, choucas…',          g: ['corvides'],                 vitrine: 'Geai des chênes' },
+  tous:        { nom: ['Tous', 'All'] },
+  mesanges:    { nom: ['Mésanges et grimpeurs', 'Tits and climbers'],       court: ['mésanges, sittelle, grimpereau…', 'tits, nuthatch, treecreepers…'],  g: ['mesanges', 'grimpeurs'],    vitrine: 'Mésange huppée' },
+  fringilles:  { nom: ['Fringilles', 'Finches'],                            court: ['pinsons, chardonneret, verdier…', 'chaffinch, goldfinch, greenfinch…'], g: ['fringilles'],            vitrine: 'Chardonneret élégant' },
+  bruants:     { nom: ['Bruants et moineaux', 'Buntings and sparrows'],     court: ['bruants, moineaux, accenteurs', 'buntings, sparrows, accentors'],     g: ['bruants'],                  vitrine: 'Bruant jaune' },
+  grives:      { nom: ['Merles, grives et pies-grièches', 'Thrushes and shrikes'], court: ['aussi étourneau, loriot, jaseur, cincle', 'also starling, oriole, waxwing, dipper'], g: ['grives', 'piesgrieches'], vitrine: 'Grive litorne' },
+  rougegorges: { nom: ['Rouge-gorge et gobemouches', 'Robin and flycatchers'], court: ['aussi rougequeues, rossignol, tariers…', 'also redstarts, nightingale, chats…'], g: ['rougegorges'],     vitrine: 'Rouge-gorge familier' },
+  fauvettes:   { nom: ['Fauvettes et roitelets', 'Warblers and goldcrest'], court: ['aussi pouillots, rousserolles, troglodyte…', 'also firecrest, wren, chiffchaff…'], g: ['fauvettes'],          vitrine: 'Roitelet à triple bandeau' },
+  hirondelles: { nom: ['Hirondelles et alouettes', 'Swallows and larks'],   court: ['aussi bergeronnettes et pipits', 'also wagtails and pipits'],         g: ['hirondelles', 'alouettes'], vitrine: 'Hirondelle rustique' },
+  corvides:    { nom: ['Corvidés', 'Crow family'],                          court: ['corneilles, pie, geai, choucas…', 'crows, magpie, jay, jackdaw…'],    g: ['corvides'],                 vitrine: 'Geai des chênes' },
 };
 // Espèces trop semblables, à l'œil ou à l'oreille : jamais proposées ensemble dans une même question.
 const JUMEAUX = {
@@ -300,16 +314,16 @@ const CLE_SON = 'quiz-oiseaux-son', CLE_PHOTOS = 'quiz-oiseaux-photos'; // « no
 // Ambiances au choix ; p = paquet ; nature = son en boucle dont le début et la fin se chevauchent. Préparées par outils/9-musique.ps1.
 const COMMONS = 'https://commons.wikimedia.org/wiki/File:', CC = 'https://creativecommons.org/';
 const AMBIANCES = {
-  musique:  { nom: 'Musique douce', p: 'm1', titre: 'Forest', a: 'SoundAudio', u: 'SoundAudio_-_Forest_(relaxing_music).opus', l: 'CC BY 3.0', lu: 'licenses/by/3.0' },
-  joyeuse:  { nom: 'Joyeuse', p: 'm8', titre: 'Life of Riley', a: 'Kevin MacLeod (incompetech.com)', u: 'Life_of_Riley_(ISRC_USUAN1400054).mp3', l: 'CC BY 3.0', lu: 'licenses/by/3.0' },
-  ukulele:  { nom: 'Ukulélé', p: 'm9', titre: 'Carefree', a: 'Kevin MacLeod (incompetech.com)', u: 'Carefree_(ISRC_USUAN1400037).mp3', l: 'CC BY 3.0', lu: 'licenses/by/3.0' },
-  guitare:  { nom: 'Guitare', p: 'm2', titre: 'Gymnopédie nº 1 (Satie)', a: 'Michael Laucke', u: 'Satie_Gymnopedie_No_1_performed_by_Michael_Laucke.flac', l: 'domaine public' },
+  musique:  { nom: ['Musique douce', 'Soft music'], p: 'm1', titre: 'Forest', a: 'SoundAudio', u: 'SoundAudio_-_Forest_(relaxing_music).opus', l: 'CC BY 3.0', lu: 'licenses/by/3.0' },
+  joyeuse:  { nom: ['Joyeuse', 'Cheerful'], p: 'm8', titre: 'Life of Riley', a: 'Kevin MacLeod (incompetech.com)', u: 'Life_of_Riley_(ISRC_USUAN1400054).mp3', l: 'CC BY 3.0', lu: 'licenses/by/3.0' },
+  ukulele:  { nom: ['Ukulélé', 'Ukulele'], p: 'm9', titre: 'Carefree', a: 'Kevin MacLeod (incompetech.com)', u: 'Carefree_(ISRC_USUAN1400037).mp3', l: 'CC BY 3.0', lu: 'licenses/by/3.0' },
+  guitare:  { nom: ['Guitare', 'Guitar'], p: 'm2', titre: ['Gymnopédie nº 1 (Satie)', 'Gymnopédie No. 1 (Satie)'], a: 'Michael Laucke', u: 'Satie_Gymnopedie_No_1_performed_by_Michael_Laucke.flac', l: ['domaine public', 'public domain'] },
   lofi:     { nom: 'Lo-fi', p: 'm3', titre: 'Quiet Night', a: 'Purrple Cat', u: 'Purrple_Cat_-_Quiet_Night.ogg', l: 'CC BY 4.0', lu: 'licenses/by/4.0' },
-  ruisseau: { nom: 'Ruisseau', p: 'm4', nature: true, titre: 'ruisseau à Molln, Autriche', a: 'DrTrumpet', u: '2024-07-26_Molln_(Oberösterreich)_Bachlauf_plätschert_(Krumme_Steyerling_bei_Piesslingerstraße).wav', l: 'CC0', lu: 'publicdomain/zero/1.0' },
-  vent:     { nom: 'Vent', p: 'm5', nature: true, titre: 'vent dans une pinède, Suède', a: 'W.carter', u: 'Wind_in_Swedish_pine_forest_at_25_mps.ogg', l: 'CC BY-SA 4.0', lu: 'licenses/by-sa/4.0' },
-  deux:     { nom: 'Ruisseau et vent', p: 'm6', nature: true, melange: true, l: 'CC BY-SA 4.0', lu: 'licenses/by-sa/4.0' },
-  pluie:    { nom: 'Pluie', p: 'm7', nature: true, titre: 'Rain on leaves', a: 'Gravity Sound', u: 'Rain_on_leaves_(Gravity_Sound).wav', l: 'CC BY 4.0', lu: 'licenses/by/4.0' },
-  aucune:   { nom: 'Aucune' },
+  ruisseau: { nom: ['Ruisseau', 'Stream'], p: 'm4', nature: true, titre: ['ruisseau à Molln, Autriche', 'stream in Molln, Austria'], a: 'DrTrumpet', u: '2024-07-26_Molln_(Oberösterreich)_Bachlauf_plätschert_(Krumme_Steyerling_bei_Piesslingerstraße).wav', l: 'CC0', lu: 'publicdomain/zero/1.0' },
+  vent:     { nom: ['Vent', 'Wind'], p: 'm5', nature: true, titre: ['vent dans une pinède, Suède', 'wind in a pine forest, Sweden'], a: 'W.carter', u: 'Wind_in_Swedish_pine_forest_at_25_mps.ogg', l: 'CC BY-SA 4.0', lu: 'licenses/by-sa/4.0' },
+  deux:     { nom: ['Ruisseau et vent', 'Stream and wind'], p: 'm6', nature: true, melange: true, l: 'CC BY-SA 4.0', lu: 'licenses/by-sa/4.0' },
+  pluie:    { nom: ['Pluie', 'Rain'], p: 'm7', nature: true, titre: 'Rain on leaves', a: 'Gravity Sound', u: 'Rain_on_leaves_(Gravity_Sound).wav', l: 'CC BY 4.0', lu: 'licenses/by/4.0' },
+  aucune:   { nom: ['Aucune', 'None'] },
 };
 const SONS = window.CHANTS ?? {}; // { id : { p: paquet, a, l, lu, u: crédit, o: forme du son } }
 const A_REUSSIR = { photo: 2, chant: 2, paires: 3 }; // bonnes réponses nécessaires pour sortir de la liste ; une de plus pour les paires, où le hasard tombe juste une fois sur deux
@@ -320,11 +334,27 @@ const parNom = new Map(OISEAUX.map(o => [o.nom, o]));
 // Mode « Identifier les paires » (paires.js) : des plumages en plus, réservés à ce mode, et les paires du guide.
 const fiches = new Map([...OISEAUX, ...(window.PAIRES?.fiches ?? [])].map(o => [o.id, o]));
 const SOSIES = (window.PAIRES?.liste ?? []).map(p => {
-  const cotes = [p.a, p.b].map(x => ({ x, o: fiches.get(x.o) ?? fiches.get(x.ph[0][0]) })).map(({ x, o }) => ({ id: `${x.o}:${x.q ?? ''}`, oiseau: o, nom: o.nom + (x.q ? ` (${x.q})` : ''), criteres: x.c.split(' ; '),
+  const cotes = [p.a, p.b].map(x => ({ x, o: fiches.get(x.o) ?? fiches.get(x.ph[0][0]) })).map(({ x, o }) => ({ id: `${x.o}:${x.q ?? ''}`, oiseau: o, plumage: x.q, critere: x.c, // nom et criteres : voir nommer()
     // photos possibles de ce côté : [fiche] = toutes ses photos, [fiche, n, n…] = seulement ces numéros
     photos: (x.ph ?? [[x.o]]).flatMap(([id, ...n]) => fiches.get(id).photos.flatMap((q, k) => !n.length || n.includes(q.n ?? k + 1) ? [{ id, photo: k }] : [])) }));
-  return { id: p.id, nom: `${cotes[0].nom} / ${cotes[1].nom}`, verifier: !!p.v, cotes };
+  return { id: p.id, verifier: !!p.v, cotes };
 });
+// Donne à chaque oiseau et à chaque paire son nom et ses critères dans la langue en cours ; o.fr garde le nom français, qui sert de repère au code.
+const PLUMAGES = { mâle: 'male', femelle: 'female', hiver: 'winter', jeune: 'juvenile', 'forme claire': 'pale morph', 'en vol': 'in flight' };
+function nommer() {
+  for (const o of fiches.values()) { o.fr ??= o.nom; o.nom = L(o.fr, ANGLAIS.noms[o.id.split(':')[0]]); }
+  for (const p of SOSIES) {
+    for (const c of p.cotes) { c.nom = c.oiseau.nom + (c.plumage ? ` (${L(c.plumage, PLUMAGES[c.plumage])})` : ''); c.criteres = L(c.critere, ANGLAIS.criteres[c.critere]).split(/ ?; /); }
+    p.nom = `${p.cotes[0].nom} / ${p.cotes[1].nom}`;
+  }
+}
+nommer();
+const SAISONS = /\b(?:March|April|May|August|September|October|all year|rare|winter|migration|coasts?|southern|south|northern|eastern|Mediterranean|Atlantic|Camargue|Corsica|Alps|Pyrenees|France)\b/;
+function changerLangue() {
+  langue = L('en', 'fr'); document.documentElement.lang = langue;
+  try { localStorage.setItem(CLE_LANGUE, langue); } catch { /* sans gravité */ }
+  nommer(); afficher(); dispatchEvent(new Event('langue')); document.getElementById('langue')?.focus({ preventScroll: true });
+}
 const paireDe = new Map(SOSIES.map(p => [p.id, p]));
 const sujet = (mode, id) => (mode === 'paires' ? paireDe : parId).get(id); // ce que fait deviner une question : un oiseau ou une paire
 const melange = t => { const a = [...t]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
@@ -366,8 +396,8 @@ function photo({ id, photo: k }, alt) {
       cadre.replaceChildren(img);
     }).catch(() => {
       // Dans une tuile (déjà un bouton) on ne met pas de bouton imbriqué : simple texte, nouvel essai automatique.
-      if (cadre.closest('button')) { cadre.replaceChildren(h('div.panne', {}, 'Photo en attente…')); setTimeout(() => cadre.isConnected && essayer(), 3000); }
-      else cadre.replaceChildren(h('div.panne', {}, "La photo n'a pas pu être chargée.", h('button.second', { type: 'button', onclick: essayer }, 'Réessayer')));
+      if (cadre.closest('button')) { cadre.replaceChildren(h('div.panne', {}, L('Photo en attente…', 'Waiting for the photo…'))); setTimeout(() => cadre.isConnected && essayer(), 3000); }
+      else cadre.replaceChildren(h('div.panne', {}, L("La photo n'a pas pu être chargée.", 'The photo could not be loaded.'), h('button.second', { type: 'button', onclick: essayer }, L('Réessayer', 'Try again'))));
     });
   };
   essayer();
@@ -375,7 +405,7 @@ function photo({ id, photo: k }, alt) {
 }
 function credit({ id, photo: k }) {
   const p = fiches.get(id).photos[k];
-  return h('p.credit', {}, 'Photo : ', h('a', { href: p.u, target: '_blank', rel: 'noopener' }, p.a || 'auteur non précisé'), ', ',
+  return h('p.credit', {}, L('Photo : ', 'Photo: '), h('a', { href: p.u, target: '_blank', rel: 'noopener' }, p.a || L('auteur non précisé', 'author not given')), ', ',
     p.lu ? h('a', { href: p.lu, target: '_blank', rel: 'noopener' }, p.l) : p.l);
 }
 
@@ -386,7 +416,7 @@ const suivre = new Set();         // affichages à tenir à jour
 const signaler = () => { for (const f of suivre) f(); };
 for (const ev of ['play', 'pause', 'ended', 'timeupdate']) audio.addEventListener(ev, signaler);
 const joue = id => enCours === id && !audio.paused && !audio.ended;
-const PANNE = "Le son n'a pas pu être chargé. Réessayez.";
+const panneSon = () => L("Le son n'a pas pu être chargé. Réessayez.", 'The sound could not be loaded. Please try again.');
 let message = '';
 async function ecouter(id, demande = false) {
   voulu = id; message = '';
@@ -399,7 +429,7 @@ async function ecouter(id, demande = false) {
     await audio.play();
   } catch (e) {
     if (voulu !== id || e?.name === 'AbortError') return;
-    message = e?.name === 'NotAllowedError' ? '' : PANNE; // lecture automatique refusée : le bouton reste là
+    message = e?.name === 'NotAllowedError' ? '' : panneSon(); // lecture automatique refusée : le bouton reste là
   }
   signaler();
 }
@@ -435,8 +465,8 @@ function boutonSon(id, texte) {
     const actif = joue(id);
     if (actif === avant) return;
     avant = actif;
-    b.replaceChildren(dessin(actif ? 'pause' : 'lire'), ...(texte ? [actif ? 'Arrêter' : texte] : []));
-    if (!texte) b.setAttribute('aria-label', actif ? 'Arrêter' : 'Écouter');
+    b.replaceChildren(dessin(actif ? 'pause' : 'lire'), ...(texte ? [actif ? L('Arrêter', 'Stop') : texte] : []));
+    if (!texte) b.setAttribute('aria-label', actif ? L('Arrêter', 'Stop') : L('Écouter', 'Listen'));
   };
   maj(); suivre.add(maj);
   return b;
@@ -450,7 +480,7 @@ function lecteur(id) {
     pose = true;
     const lu = enCours === id && audio.duration ? audio.currentTime / audio.duration : 0;
     barres.forEach((b, i) => b.classList.toggle('lu', lu > 0 && i / barres.length < lu));
-    const dit = message || (!sonActif ? 'Le son est coupé. Appuyez sur lecture pour l’activer.' : joue(id) ? 'Écoutez…' : lu > 0 ? 'Réécouter' : 'Écouter');
+    const dit = message || (!sonActif ? L('Le son est coupé. Appuyez sur lecture pour l’activer.', 'Sound is off. Press play to turn it on.') : joue(id) ? L('Écoutez…', 'Listening…') : lu > 0 ? L('Réécouter', 'Play again') : L('Écouter', 'Listen'));
     if (texte.textContent !== dit) texte.textContent = dit;
   };
   maj(); suivre.add(maj);
@@ -458,8 +488,8 @@ function lecteur(id) {
 }
 function creditSon(id) {
   const s = SONS[id];
-  return h('p.credit', {}, 'Son : ', h('a', { href: s.u, target: '_blank', rel: 'noopener' }, s.a || 'auteur non précisé'), ', ',
-    s.lu ? h('a', { href: s.lu, target: '_blank', rel: 'noopener' }, s.l) : s.l, ' (extrait)');
+  return h('p.credit', {}, L('Son : ', 'Sound: '), h('a', { href: s.u, target: '_blank', rel: 'noopener' }, s.a || L('auteur non précisé', 'author not given')), ', ',
+    s.lu ? h('a', { href: s.lu, target: '_blank', rel: 'noopener' }, s.l) : s.l, L(' (extrait)', ' (excerpt)'));
 }
 
 /* ---------- son de l'application : musique d'ambiance et chants, un seul bouton ---------- */
@@ -516,12 +546,14 @@ function boutonMuet() {
     if (sonActif === avant) return;
     avant = sonActif;
     b.replaceChildren(dessin(sonActif ? 'son' : 'coupe'));
-    b.setAttribute('aria-label', sonActif ? 'Couper le son' : 'Activer le son'); b.title = b.getAttribute('aria-label');
+    b.setAttribute('aria-label', sonActif ? L('Couper le son', 'Turn sound off') : L('Activer le son', 'Turn sound on')); b.title = b.getAttribute('aria-label');
   };
   maj(); suivre.add(maj);
   return b;
 }
-const boutonAccueil = () => h('button.second.avec-icone', { type: 'button', onclick: () => aller('accueil') }, dessin('maison'), 'Accueil');
+const boutonAccueil = () => h('button.second.avec-icone', { type: 'button', onclick: () => aller('accueil') }, dessin('maison'), L('Accueil', 'Home'));
+// Écrit dans l'autre langue, pour que ceux qui ne lisent pas la page le comprennent.
+const boutonLangue = () => h('button.langue', { type: 'button', id: 'langue', lang: L('en', 'fr'), onclick: changerLangue, 'aria-label': L('Switch to English', 'Passer en français') }, L('English', 'Français'));
 
 /* ---------- état ---------- */
 let S = { vue: 'accueil', reglages: { mode: 'nom', famille: 'toutes', groupe: 'tous', nombre: 10, ambiance: 'musique' }, partie: null };
@@ -576,11 +608,11 @@ function jouables(mode, famille, groupe) {
   if (mode === 'paires') return SOSIES.filter(p => p.cotes.some(c => dansGroupe(c.oiseau, famille, groupe)));
   return oiseauxDe(famille, groupe).filter(o => mode !== 'chant' || SONS[o.id]);
 }
-const libelle = P => P.famille === 'passereaux' && GROUPES[P.groupe]?.g ? GROUPES[P.groupe].nom : FAMILLES[P.famille].nom;
+const libelle = P => txt(P.famille === 'passereaux' && GROUPES[P.groupe]?.g ? GROUPES[P.groupe].nom : FAMILLES[P.famille].nom);
 function mauvaises(o, groupe, mode) {
   // Deux oiseaux du même sous-groupe si possible (une mésange parmi des mésanges), le reste dans le groupe révisé ou la famille.
   const pris = [], sons = x => mode !== 'chant' || SONS[x.id]; // au chant, on ne propose que des oiseaux qui ont un enregistrement
-  const libre = x => x !== o && !pris.includes(x) && ![o, ...pris].some(y => jumeaux(x.nom, y.nom, mode));
+  const libre = x => x !== o && !pris.includes(x) && ![o, ...pris].some(y => jumeaux(x.fr, y.fr, mode));
   const prendre = (liste, max) => { for (const x of melange(liste)) { if (pris.length >= max) break; if (libre(x)) pris.push(x); } };
   prendre(OISEAUX.filter(x => x.g === o.g && sons(x)), 2);
   prendre(oiseauxDe(o.f, groupe).filter(sons), 3);
@@ -642,62 +674,70 @@ function accueil() {
       onchange: () => { r[nom] = nom === 'nombre' ? Number(valeur) : valeur; retenir(); if (nom === 'ambiance') return valeur !== 'aucune' && !sonActif ? reglerSon(true) : ambiance(); if (nom === 'mode') { afficher(); return document.getElementById(`mode-${valeur}`).focus({ preventScroll: true }); } ajuster(); if (nom === 'famille' || nom === 'groupe') montrer(); } }), contenu);
   const choixMode = (mode, nom, detail) => radio('mode', mode, [icone(mode), h('span', {}, h('b', {}, nom), h('small', {}, detail))]);
   const note = h('p', { id: 'note-groupe', role: 'status' });
-  const groupes = h('fieldset.groupes', {}, h('legend', {}, 'Groupe de passereaux'),
-    h('div', {}, Object.entries(GROUPES).map(([k, g]) => radio('groupe', k, g.nom))), note);
+  const groupes = h('fieldset.groupes', {}, h('legend', {}, L('Groupe de passereaux', 'Songbird group')),
+    h('div', {}, Object.entries(GROUPES).map(([k, g]) => radio('groupe', k, txt(g.nom)))), note);
   const listeErreurs = h('p'), noteErreurs = h('p');
   let confirme = false;
   const vider = h('button.lien', { type: 'button', id: 'vider-erreurs', onclick: () => {
-    if (!confirme) { confirme = true; vider.textContent = 'Confirmer : vider la liste'; return; }
+    if (!confirme) { confirme = true; vider.textContent = L('Confirmer : vider la liste', 'Confirm: clear the list'); return; }
     ecrireErreurs(r.mode, {}); r.famille = 'toutes'; retenir(); afficher(); document.getElementById('famille-toutes').focus();
-  } }, 'Vider la liste');
+  } }, L('Vider la liste', 'Clear the list'));
   const panneauErreurs = h('div.groupes', {}, listeErreurs, noteErreurs, vider);
   const ajuster = () => {
     panneauErreurs.hidden = r.famille !== 'erreurs';
     const e = erreurs.length, noms = erreurs.map(o => o.nom).reverse();
-    listeErreurs.textContent = noms.slice(0, 8).join(', ') + (e > 8 ? ` et ${e - 8} autre${e > 9 ? 's' : ''}` : '') + '.';
-    noteErreurs.textContent = (e < r.nombre ? `La partie aura ${e} question${e > 1 ? 's' : ''}, une par ${enPaires ? 'paire' : 'oiseau'}. ` : '')
-      + (enPaires ? 'Une paire sort de la liste après trois bonnes réponses. ' : 'Un oiseau sort de la liste après deux bonnes réponses. ')
-      + (durable ? 'La liste est gardée dans ce navigateur, sur cet appareil.' : 'Ce navigateur bloque le stockage : la liste sera perdue à la fermeture de la page.');
+    listeErreurs.textContent = noms.slice(0, 8).join(', ') + (e > 8 ? L(` et ${e - 8} autre${e > 9 ? 's' : ''}`, ` and ${e - 8} more`) : '') + '.';
+    noteErreurs.textContent = (e < r.nombre ? L(`La partie aura ${e} question${e > 1 ? 's' : ''}, une par ${enPaires ? 'paire' : 'oiseau'}. `, `The game will have ${e} question${e > 1 ? 's' : ''}, one per ${enPaires ? 'pair' : 'bird'}. `) : '')
+      + (enPaires ? L('Une paire sort de la liste après trois bonnes réponses. ', 'A pair leaves the list after three correct answers. ') : L('Un oiseau sort de la liste après deux bonnes réponses. ', 'A bird leaves the list after two correct answers. '))
+      + (durable ? L('La liste est gardée dans ce navigateur, sur cet appareil.', 'The list is kept in this browser, on this device.') : L('Ce navigateur bloque le stockage : la liste sera perdue à la fermeture de la page.', 'This browser blocks storage: the list will be lost when you close the page.'));
     groupes.hidden = r.famille !== 'passereaux';
-    const n = jouables(r.mode, 'passereaux', r.groupe).length, g = GROUPES[r.groupe];
-    if (enPaires) return note.textContent = `${n} paires.` + (n < r.nombre ? ` En ${r.nombre} questions, certaines reviendront, avec d’autres photos si possible.` : '');
-    note.textContent = `${n} espèces${auChant ? ' à écouter' : ''}${g.court ? ` : ${g.court}` : ''}` + (n < r.nombre ? `${g.court?.endsWith('…') ? '' : '.'} En ${r.nombre} questions, certains oiseaux reviendront${auChant ? '' : ', avec une autre photo si possible'}.` : '');
+    const n = jouables(r.mode, 'passereaux', r.groupe).length, court = txt(GROUPES[r.groupe].court);
+    if (enPaires) return note.textContent = L(`${n} paires.`, `${n} pairs.`) + (n < r.nombre ? L(` En ${r.nombre} questions, certaines reviendront, avec d’autres photos si possible.`, ` In ${r.nombre} questions, some will come back, with other photos where possible.`) : '');
+    note.textContent = L(`${n} espèces${auChant ? ' à écouter' : ''}`, `${n} species${auChant ? ' to listen to' : ''}`) + (court ? L(' : ', ': ') + court : '')
+      + (n < r.nombre ? (court?.endsWith('…') ? '' : '.') + L(` En ${r.nombre} questions, certains oiseaux reviendront${auChant ? '' : ', avec une autre photo si possible'}.`, ` In ${r.nombre} questions, some birds will come back${auChant ? '' : ', with another photo where possible'}.`) : '');
   };
   ajuster();
   return h('div.accueil', {}, vitrine,
     h('form.reglages', { onsubmit: e => e.preventDefault() },
-      h('div', {}, h('div.titre', {}, h('h1', {}, 'Quizozio'), boutonMuet()), h('p.sous-titre', {}, 'Le jeu pour apprendre à reconnaître les oiseaux'), h('p.compte', {}, `${OISEAUX.length} oiseaux à reconnaître en photo, dont ${Object.keys(SONS).length} aussi à l’oreille${SOSIES.length ? `, et ${SOSIES.length} paires d’oiseaux à distinguer` : ''}.`)),
-      h('fieldset', {}, h('legend', {}, 'Mode de jeu'), h('div.choix.modes', {},
-        choixMode('nom', 'Trouver le nom', 'une photo, quatre noms'), choixMode('photo', 'Trouver la photo', 'un nom, quatre photos'),
-        Object.keys(SONS).length > 0 && choixMode('chant', 'Trouver au chant', 'un son, quatre noms'), choixMode('carte', 'Retourner la carte', 'une photo, le nom au dos'),
-        SOSIES.length > 0 && choixMode('paires', 'Identifier les paires', 'deux oiseaux qui se ressemblent, lequel est lequel ?'))),
-      h('fieldset', {}, h('legend', {}, 'Nombre de questions'), h('div.choix.nombres', {}, NOMBRES.map(n => radio('nombre', n, String(n))))),
-      h('fieldset', {}, h('legend', {}, 'Famille à réviser'), h('div.choix.familles', {},
+      h('div', {}, h('div.titre', {}, h('h1', {}, 'Quizozio'), h('div.outils', {}, boutonLangue(), boutonMuet())), h('p.sous-titre', {}, L('Le jeu pour apprendre à reconnaître les oiseaux', 'The game for learning to recognise birds')),
+        h('p.compte', {}, L(`${OISEAUX.length} oiseaux à reconnaître en photo, dont ${Object.keys(SONS).length} aussi à l’oreille${SOSIES.length ? `, et ${SOSIES.length} paires d’oiseaux à distinguer` : ''}.`,
+          `${OISEAUX.length} birds to recognise in photos, ${Object.keys(SONS).length} of them by ear too${SOSIES.length ? `, and ${SOSIES.length} pairs of birds to tell apart` : ''}.`))),
+      h('fieldset', {}, h('legend', {}, L('Mode de jeu', 'Game mode')), h('div.choix.modes', {},
+        choixMode('nom', L('Trouver le nom', 'Find the name'), L('une photo, quatre noms', 'one photo, four names')), choixMode('photo', L('Trouver la photo', 'Find the photo'), L('un nom, quatre photos', 'one name, four photos')),
+        Object.keys(SONS).length > 0 && choixMode('chant', L('Trouver au chant', 'Find by song'), L('un son, quatre noms', 'one sound, four names')), choixMode('carte', L('Retourner la carte', 'Flip the card'), L('une photo, le nom au dos', 'a photo, the name on the back')),
+        SOSIES.length > 0 && choixMode('paires', L('Identifier les paires', 'Tell the pairs apart'), L('deux oiseaux qui se ressemblent, lequel est lequel ?', 'two birds that look alike: which is which?')))),
+      h('fieldset', {}, h('legend', {}, L('Nombre de questions', 'Number of questions')), h('div.choix.nombres', {}, NOMBRES.map(n => radio('nombre', n, String(n))))),
+      h('fieldset', {}, h('legend', {}, L('Famille à réviser', 'Family to practise')), h('div.choix.familles', {},
         Object.entries(FAMILLES).flatMap(([k, f]) => [
-          radio('famille', k, [h('b', {}, f.nom), h('small', {}, k !== 'erreurs' ? f.detail : erreurs.length ? `${erreurs.length} ${enPaires ? 'paire' : 'oiseau'}${erreurs.length > 1 ? enPaires ? 's' : 'x' : ''} à ${auChant ? 'réécouter' : 'revoir'}` : 'aucune pour le moment')]),
+          radio('famille', k, [h('b', {}, txt(f.nom)), h('small', {}, k !== 'erreurs' ? txt(f.detail) : erreurs.length ? aRevoir(erreurs.length, r.mode) : L('aucune pour le moment', 'none for now'))]),
           k === 'passereaux' && groupes, k === 'erreurs' && panneauErreurs]))),
-      h('fieldset', {}, h('legend', {}, 'Ambiance sonore'), h('div.choix.ambiances', {}, Object.entries(AMBIANCES).map(([k, x]) => radio('ambiance', k, x.nom))),
-        h('p.aide', {}, 'Elle se tait pendant les parties au chant.')),
+      h('fieldset', {}, h('legend', {}, L('Ambiance sonore', 'Background sound')), h('div.choix.ambiances', {}, Object.entries(AMBIANCES).map(([k, x]) => radio('ambiance', k, txt(x.nom)))),
+        h('p.aide', {}, L('Elle se tait pendant les parties au chant.', 'It stays silent during song games.'))),
       window.horsLigne?.panneau,
-      h('div.pied', {}, h('button.principal', { type: 'submit', id: 'commencer', onclick: e => { e.preventDefault(); commencer(); } }, 'Commencer'),
-        h('button.lien', { type: 'button', onclick: () => aller('credits') }, 'Crédits'))));
+      h('div.pied', {}, h('button.principal', { type: 'submit', id: 'commencer', onclick: e => { e.preventDefault(); commencer(); } }, L('Commencer', 'Start')),
+        h('button.lien', { type: 'button', onclick: () => aller('credits') }, L('Crédits', 'Credits'))),
+      h('footer.mentions', {}, h('p', {}, L('Créée par Damien Dussaux à l’aide de Claude Opus 5.6.', 'Created by Damien Dussaux with the help of Claude Opus 5.6.')),
+        h('p', {}, L('Sources : Wikimedia Commons, Wikipédia, xeno-canto, INPN, LPO, RSPB et The Wildlife Trusts.', 'Sources: Wikimedia Commons, Wikipedia, xeno-canto, INPN, LPO, RSPB and The Wildlife Trusts.')))));
 }
+// « 3 oiseaux à revoir », « 1 paire à revoir », « 2 oiseaux à réécouter »
+const combien = (n, mode, un = n) => { const p = mode === 'paires'; return `${n > 1 ? n : un} ${L(p ? 'paire' : 'oiseau', p ? 'pair' : 'bird')}${n > 1 ? L(p ? 's' : 'x', 's') : ''}`; };
+const aRevoir = (n, mode, un) => `${combien(n, mode, un)} ${mode === 'chant' ? L('à réécouter', 'to listen to again') : L('à revoir', 'to review')}`;
 
 function partie() {
   const P = S.partie, q = P.questions[P.i], o = sujet(P.mode, q.id), fini = q.rep !== null;
   const points = P.questions.filter(juste).length;
   const barre = h('div.barre', {},
-    h('button.lien', { type: 'button', onclick: () => aller('accueil') }, 'Quitter'),
+    h('button.lien', { type: 'button', onclick: () => aller('accueil') }, L('Quitter', 'Quit')),
     h('div.piste', { 'aria-hidden': 'true' }, P.questions.map((x, i) => h(i === P.i && !fini ? 'i.ici' : x.rep === null ? 'i' : juste(x) ? 'i.bon' : 'i.faux'))),
     h('span', {}, `${P.i + 1} / ${P.questions.length}`),
-    h('span', { 'aria-label': `${points} bonnes réponses` }, `${points} ✓`), boutonMuet());
+    h('span', { 'aria-label': L(`${points} bonnes réponses`, `${points} correct answers`) }, `${points} ✓`), boutonMuet());
   const etat = (c, i) => !fini ? '' : c.id === q.id ? '.bon' : i === q.rep ? '.faux' : '.reste';
   const dernier = P.i === P.questions.length - 1;
-  const continuer = () => h('button.principal', { type: 'button', id: 'suite', onclick: suite }, dernier ? 'Voir le résultat' : 'Question suivante');
+  const continuer = () => h('button.principal', { type: 'button', id: 'suite', onclick: suite }, dernier ? L('Voir le résultat', 'See the result') : L('Question suivante', 'Next question'));
   const verdict = h('div.verdict', { role: 'status' }, fini && P.mode !== 'paires' && [
-    h('strong', {}, juste(q) ? 'Bonne réponse' : P.mode !== 'photo' ? `C'était : ${o.nom}` : "Raté, la bonne photo est marquée ✓"),
+    h('strong', {}, juste(q) ? L('Bonne réponse', 'Correct') : P.mode !== 'photo' ? L(`C'était : ${o.nom}`, `It was: ${o.nom}`) : L('Raté, la bonne photo est marquée ✓', 'Missed, the right photo is marked ✓')),
     h('p.latin', {}, o.latin),
-    P.mode === 'chant' && h('div', {}, boutonSon(q.id, 'Réécouter')),
+    P.mode === 'chant' && h('div', {}, boutonSon(q.id, L('Réécouter', 'Play again'))),
     P.mode !== 'photo' && credit(q), P.mode === 'chant' && creditSon(q.id),
     P.mode === 'photo' && credit(q.choix.find(c => c.id === q.id)),
     continuer()]);
@@ -710,40 +750,40 @@ function partie() {
   if (P.mode === 'paires') {
     const [demande, autre] = [o.cotes[q.demande], o.cotes[1 - q.demande]];
     return h('div.partie', {}, barre, h('div.scene.duel' + (fini ? '.fini' : ''), {},
-      h('div.entete', {}, h('p', {}, fini ? (juste(q) ? 'Bonne réponse' : 'Raté, regardez les différences') : 'Touchez la photo de cet oiseau'), h('h1', {}, demande.nom),
-        h('p.autre', {}, fini ? 'à ne pas confondre avec : ' : 'L’autre photo montre : ', h('b', {}, autre.nom))),
+      h('div.entete', {}, h('p', {}, fini ? (juste(q) ? L('Bonne réponse', 'Correct') : L('Raté, regardez les différences', 'Missed, look at the differences')) : L('Touchez la photo de cet oiseau', 'Tap the photo of this bird')), h('h1', {}, demande.nom),
+        h('p.autre', {}, fini ? L('à ne pas confondre avec : ', 'not to be confused with: ') : L('L’autre photo montre : ', 'The other photo shows: '), h('b', {}, autre.nom))),
       h('div.paire', {}, q.choix.map((c, i) => { const x = o.cotes[c.cote]; return h('div.cote', {},
-        h('button.tuile' + (!fini ? '' : c.cote === q.demande ? '.bon' : i === q.rep ? '.faux' : ''), { type: 'button', disabled: fini, 'aria-label': fini ? `Photo ${i + 1} : ${x.nom}` : `Photo ${i + 1}`, onclick: () => repondre(i) }, photo(c, '')),
+        h('button.tuile' + (!fini ? '' : c.cote === q.demande ? '.bon' : i === q.rep ? '.faux' : ''), { type: 'button', disabled: fini, 'aria-label': fini ? `Photo ${i + 1}${L(' :', ':')} ${x.nom}` : `Photo ${i + 1}`, onclick: () => repondre(i) }, photo(c, '')),
         fini && criteres(x, (c.cote === q.demande ? '✓ ' : i === q.rep ? '✕ ' : '')), fini && credit(c)); })),
-      h('div.suite', { role: 'status' }, fini && o.verifier && h('p.credit', {}, 'Critères encore à vérifier dans le guide.'), fini && continuer())));
+      h('div.suite', { role: 'status' }, fini && o.verifier && h('p.credit', {}, L('Critères encore à vérifier dans le guide.', 'These clues still need checking in the guide.')), fini && L(false, o.cotes.some(x => SAISONS.test(x.criteres.join())) && h('p.credit', {}, 'Months and regions refer to France.')), fini && continuer())));
   }
   if (P.mode === 'carte') {
-    const avis = h('div.avis', {}, h('button.oui', { type: 'button', id: 'bon', onclick: () => juger(true) }, '✓ Bon'), h('button.non', { type: 'button', id: 'faux', onclick: () => juger(false) }, '✕ Faux'));
+    const avis = h('div.avis', {}, h('button.oui', { type: 'button', id: 'bon', onclick: () => juger(true) }, L('✓ Bon', '✓ Right')), h('button.non', { type: 'button', id: 'faux', onclick: () => juger(false) }, L('✕ Faux', '✕ Wrong')));
     const source = h('div.source', {}, credit(q));
     const carte = h('button.carte', { type: 'button', id: 'carte', onclick: () => { q.vue = !q.vue; q.retournee = true; tourner(); } },
-      h('span.pivot', {}, h('span.face', {}, photo(q, ''), h('span.consigne', {}, 'Appuyez pour voir le nom')),
-        h('span.face.dos', {}, h('b', { lang: 'fr' }, o.nom), h('i', { lang: 'la' }, o.latin), h('span.consigne', {}, 'Appuyez pour revoir la photo'))));
+      h('span.pivot', {}, h('span.face', {}, photo(q, ''), h('span.consigne', {}, L('Appuyez pour voir le nom', 'Tap to see the name'))),
+        h('span.face.dos', {}, h('b', {}, o.nom), h('i', { lang: 'la' }, o.latin), h('span.consigne', {}, L('Appuyez pour revoir la photo', 'Tap to see the photo again')))));
     const tourner = () => {
       carte.classList.toggle('retournee', !!q.vue);
-      carte.setAttribute('aria-label', q.vue ? `${o.nom}. Revoir la photo` : q.retournee ? `Photo : ${o.nom}. Revoir le nom` : 'Oiseau à identifier. Retourner la carte pour voir le nom');
+      carte.setAttribute('aria-label', q.vue ? L(`${o.nom}. Revoir la photo`, `${o.nom}. See the photo again`) : q.retournee ? L(`Photo : ${o.nom}. Revoir le nom`, `Photo: ${o.nom}. See the name again`) : L('Oiseau à identifier. Retourner la carte pour voir le nom', 'Bird to identify. Flip the card to see the name'));
       avis.classList.toggle('cache', !q.retournee); source.classList.toggle('cache', !q.retournee); // restent affichés si le joueur revient à la photo
     };
     tourner();
     queueMicrotask(() => carte.focus({ preventScroll: true })); // Espace ou Entrée retourne la carte
-    return h('div.partie', {}, barre, h('div.scene.memo', {}, h('h1', {}, 'Quel est cet oiseau ?'), carte, source, avis));
+    return h('div.partie', {}, barre, h('div.scene.memo', {}, h('h1', {}, L('Quel est cet oiseau ?', 'What is this bird?')), carte, source, avis));
   }
   if (P.mode !== 'photo') return h('div.partie', {}, barre, h('div.scene.deux', {},
-    P.mode === 'chant' && !fini ? lecteur(q.id) : photo(q, fini ? o.nom : 'Oiseau à identifier'),
-    h('div', {}, h('h1', {}, P.mode === 'chant' ? 'Quel oiseau entendez-vous ?' : 'Quel est cet oiseau ?'),
+    P.mode === 'chant' && !fini ? lecteur(q.id) : photo(q, fini ? o.nom : L('Oiseau à identifier', 'Bird to identify')),
+    h('div', {}, h('h1', {}, P.mode === 'chant' ? L('Quel oiseau entendez-vous ?', 'Which bird can you hear?') : L('Quel est cet oiseau ?', 'What is this bird?')),
       h('div.reponses', {}, q.choix.map((c, i) => h('button.rep' + etat(c, i), { type: 'button', disabled: fini, onclick: () => repondre(i) },
         h('kbd', { 'aria-hidden': 'true' }, !fini ? String(i + 1) : c.id === q.id ? '✓' : i === q.rep ? '✕' : String(i + 1)), parId.get(c.id).nom))),
       verdict)));
 
   return h('div.partie', {}, barre, h('div.scene', {},
-    h('div.entete', {}, h('p', {}, 'Quelle photo montre cet oiseau ?'), h('h1', {}, o.nom)),
+    h('div.entete', {}, h('p', {}, L('Quelle photo montre cet oiseau ?', 'Which photo shows this bird?')), h('h1', {}, o.nom)),
     h('div.quatre', {}, q.choix.map((c, i) => {
       const nom = parId.get(c.id).nom;
-      return h('button.tuile' + etat(c, i), { type: 'button', disabled: fini, 'aria-label': fini ? `Photo ${i + 1} : ${nom}` : `Photo ${i + 1}`, onclick: () => repondre(i) },
+      return h('button.tuile' + etat(c, i), { type: 'button', disabled: fini, 'aria-label': fini ? `Photo ${i + 1}${L(' :', ':')} ${nom}` : `Photo ${i + 1}`, onclick: () => repondre(i) },
         photo(c, ''), fini && h('span.nom', {}, (c.id === q.id ? '✓ ' : i === q.rep ? '✕ ' : '') + nom));
     })),
     h('div.sous', {}, verdict)));
@@ -776,45 +816,48 @@ addEventListener('keydown', e => {
 function bilan() {
   const P = S.partie, n = P.questions.length, bons = P.questions.filter(juste).length, rates = P.questions.filter(q => !juste(q));
   const manques = [...new Set(rates.map(q => q.id))]; // un oiseau manqué deux fois n'a qu'une fiche
-  const memo = lireErreurs(P.mode), auChant = P.mode === 'chant', enPaires = P.mode === 'paires', liste = auChant ? ' du mode au chant' : enPaires ? ' du mode en paires' : '', sortis = new Set(P.sortis?.filter(id => !memo[id])).size;
+  const memo = lireErreurs(P.mode), auChant = P.mode === 'chant', enPaires = P.mode === 'paires', liste = auChant ? L(' du mode au chant', ' for song mode') : enPaires ? L(' du mode en paires', ' for pairs mode') : '', sortis = new Set(P.sortis?.filter(id => !memo[id])).size;
   const pc = Math.round(100 * bons / n);
-  const titre = pc === 100 ? 'Sans faute !' : pc >= 80 ? auChant ? 'Très bonne oreille' : 'Très bon coup d’œil' : pc >= 50 ? 'Bien parti' : 'À retravailler';
+  const titre = pc === 100 ? L('Sans faute !', 'Perfect score!') : pc >= 80 ? auChant ? L('Très bonne oreille', 'Great ear') : L('Très bon coup d’œil', 'Sharp eyes') : pc >= 50 ? L('Bien parti', 'Good start') : L('À retravailler', 'Keep practising');
   return h('div', {},
-    h('section.score', {}, boutonMuet(), h('div', {}, h('p.pc', {}, `${pc} %`),
+    h('section.score', {}, boutonMuet(), h('div', {}, h('p.pc', {}, L(`${pc} %`, `${pc}%`)),
       h('div', {}, h('h1', {}, titre),
-        h('p', {}, `${bons} bonne${bons > 1 ? 's' : ''} réponse${bons > 1 ? 's' : ''} sur ${n} (${P.revision ? enPaires ? 'révision des paires manquées' : 'révision des oiseaux manqués' : libelle(P).replace(/^./, c => c.toLowerCase())}).`
-          + (sortis ? ` ${sortis} ${enPaires ? 'paire' : 'oiseau'}${sortis > 1 ? enPaires ? 's sortent' : 'x sortent' : ' sort'} de « Mes erreurs »${liste}.` : '')),
+        h('p', {}, L(`${bons} bonne${bons > 1 ? 's' : ''} réponse${bons > 1 ? 's' : ''} sur ${n}`, `${bons} correct answer${bons === 1 ? '' : 's'} out of ${n}`)
+          + ` (${P.revision ? enPaires ? L('révision des paires manquées', 'review of missed pairs') : L('révision des oiseaux manqués', 'review of missed birds') : libelle(P).replace(/^./, c => c.toLowerCase())}).`
+          + (sortis ? ` ${combien(sortis, P.mode)} ${L(`${sortis > 1 ? 'sortent' : 'sort'} de « Mes erreurs »`, `${sortis > 1 ? 'leave' : 'leaves'} “My mistakes”`)}${liste}.` : '')),
         h('div.pied', {},
-          rates.length > 0 && h('button.principal', { type: 'button', id: 'rejouer-erreurs', onclick: () => reviser(manques) }, manques.length !== rates.length ? `Rejouer mes erreurs (${manques.length} ${enPaires ? 'paire' : 'oiseau'}${manques.length > 1 ? enPaires ? 's' : 'x' : ''})` : manques.length > 1 ? `Rejouer mes ${manques.length} erreurs` : 'Rejouer mon erreur'),
-          h(rates.length ? 'button.second' : 'button.principal', { type: 'button', id: 'rejouer', onclick: commencer }, 'Nouvelle partie'),
+          rates.length > 0 && h('button.principal', { type: 'button', id: 'rejouer-erreurs', onclick: () => reviser(manques) }, manques.length !== rates.length ? `${L('Rejouer mes erreurs', 'Replay my mistakes')} (${combien(manques.length, P.mode)})` : manques.length > 1 ? L(`Rejouer mes ${manques.length} erreurs`, `Replay my ${manques.length} mistakes`) : L('Rejouer mon erreur', 'Replay my mistake')),
+          h(rates.length ? 'button.second' : 'button.principal', { type: 'button', id: 'rejouer', onclick: commencer }, L('Nouvelle partie', 'New game')),
           boutonAccueil())))),
-    rates.length > 0 && h('section.revoir', {}, h('h2', {}, `${manques.length > 1 ? manques.length : enPaires ? 'Une' : 'Un'} ${enPaires ? 'paire' : 'oiseau'}${manques.length > 1 ? enPaires ? 's' : 'x' : ''} à ${auChant ? 'réécouter' : 'revoir'}`),
-      manques.every(id => memo[id]) && h('p', {}, `${manques.length > 1 ? enPaires ? 'Elles sont gardées' : 'Ils sont gardés' : enPaires ? 'Elle est gardée' : 'Il est gardé'} dans « Mes erreurs »${liste}, sur l’accueil.`),
+    rates.length > 0 && h('section.revoir', {}, h('h2', {}, aRevoir(manques.length, P.mode, L(enPaires ? 'Une' : 'Un', 'One'))),
+      manques.every(id => memo[id]) && h('p', {}, L(`${manques.length > 1 ? enPaires ? 'Elles sont gardées' : 'Ils sont gardés' : enPaires ? 'Elle est gardée' : 'Il est gardé'} dans « Mes erreurs »${liste}, sur l’accueil.`, `Saved in “My mistakes”${liste}, on the home page.`)),
       h(enPaires ? 'div.fiches.larges' : 'div.fiches', {}, manques.map(id => {
         if (enPaires) return h('article.fiche.paire', {}, rates.find(q => q.id === id).choix.map(c => h('div.cote', {}, photo(c, paireDe.get(id).cotes[c.cote].nom), criteres(paireDe.get(id).cotes[c.cote]), credit(c))));
         const o = parId.get(id), essais = rates.filter(q => q.id === id), q = essais[0];
         // Mode « nom » : la vignette n'apparaît que si l'oiseau a été manqué sur une seconde photo.
-        const ligne = (e, i) => { if (P.mode === 'carte') return i > 0 && e.photo !== q.photo && h('div.erreur', {}, photo(e, o.nom), h('p', {}, 'Manqué aussi sur cette photo')); const c = e.choix[e.rep], x = parId.get(c.id); return h('div.erreur', {},
+        const ligne = (e, i) => { if (P.mode === 'carte') return i > 0 && e.photo !== q.photo && h('div.erreur', {}, photo(e, o.nom), h('p', {}, L('Manqué aussi sur cette photo', 'Also missed on this photo'))); const c = e.choix[e.rep], x = parId.get(c.id); return h('div.erreur', {},
           P.mode === 'photo' ? photo(c, x.nom) : P.mode === 'nom' && i > 0 && photo(e, o.nom),
-          h('p', {}, P.mode === 'photo' ? 'Photo choisie : ' : 'Votre réponse : ', h('b', {}, x.nom)),
-          auChant && SONS[x.id] && boutonSon(x.id, 'Comparer')); };
-        return h('article.fiche', {}, photo(q, o.nom), h('h3', {}, o.nom), h('p.latin', {}, o.latin), auChant && boutonSon(id, 'Écouter'), essais.map(ligne),
-          h('p', {}, h('a', { href: 'https://fr.wikipedia.org/wiki/' + encodeURIComponent(o.nom.replaceAll(' ', '_')), target: '_blank', rel: 'noopener' }, 'Article Wikipédia')),
+          h('p', {}, P.mode === 'photo' ? L('Photo choisie : ', 'Photo chosen: ') : L('Votre réponse : ', 'Your answer: '), h('b', {}, x.nom)),
+          auChant && SONS[x.id] && boutonSon(x.id, L('Comparer', 'Compare'))); };
+        return h('article.fiche', {}, photo(q, o.nom), h('h3', {}, o.nom), h('p.latin', {}, o.latin), auChant && boutonSon(id, L('Écouter', 'Listen')), essais.map(ligne),
+          h('p', {}, h('a', { href: L('https://fr.wikipedia.org/wiki/' + encodeURIComponent(o.fr.replaceAll(' ', '_')), 'https://en.wikipedia.org/wiki/' + encodeURIComponent(o.latin.replaceAll(' ', '_'))), target: '_blank', rel: 'noopener' }, L('Article Wikipédia', 'Wikipedia article'))),
           credit(q), auChant && creditSon(id));
       })),
-      h('div.pied', {}, h('button.second', { type: 'button', onclick: commencer }, 'Nouvelle partie'), boutonAccueil())));
+      h('div.pied', {}, h('button.second', { type: 'button', onclick: commencer }, L('Nouvelle partie', 'New game')), boutonAccueil())));
 }
 
 function credits() {
   return h('section.credits', {},
     h('div.titre', {}, boutonAccueil(), boutonMuet()),
-    h('h1', {}, 'Crédits des photos, des chants et des ambiances'),
-    h('p', {}, 'Quizozio ne vous demande aucune donnée personnelle : ', h('a', { href: 'confidentialite.html' }, 'politique de confidentialité'), '. Polices d’écriture : Figtree et Gabarito, sous licence ', h('a', { href: 'polices/OFL-figtree.txt', target: '_blank', rel: 'noopener' }, 'SIL Open Font 1.1'), '.'),
-    h('p', {}, 'Ambiances : ', Object.values(AMBIANCES).filter(x => x.p).flatMap((x, i) => [i ? ' ; ' : '', h('b', {}, x.nom), ' : ',
-      x.melange ? 'mélange des deux précédents' : h('a', { href: COMMONS + encodeURI(x.u), target: '_blank', rel: 'noopener' }, `« ${x.titre} », ${x.a}`), ', ',
-      x.lu ? h('a', { href: CC + x.lu, target: '_blank', rel: 'noopener' }, x.l) : x.l]), '. Ces enregistrements ont été coupés, filtrés et mis au même volume.'),
-    h('p', {}, 'Les noms viennent de Wikipédia et les photos de Wikimedia Commons. Les sons viennent de Wikimedia Commons et de xeno-canto. Les photos ont été réduites, et quelques-unes recadrées ; les sons ont été coupés à dix secondes au plus, filtrés et mis au même volume. Chaque œuvre, extrait compris, reste sous la licence choisie par son auteur. Les licences « NC » interdisent tout usage commercial.'),
-    SOSIES.length > 0 && h('p', {}, 'Les paires et leurs critères viennent du guide « Oiseaux qui se ressemblent : guide de distinction », établi notamment d’après l’INPN, la LPO, la RSPB et les Wildlife Trusts.'),
+    h('h1', {}, L('Crédits des photos, des chants et des ambiances', 'Credits for photos, songs and background sounds')),
+    h('p', {}, L('Quizozio ne vous demande aucune donnée personnelle : ', 'Quizozio does not ask for any personal data: '), h('a', { href: L('confidentialite.html', 'confidentialite.html#en') }, L('politique de confidentialité', 'privacy policy')), L('. Polices d’écriture : Figtree et Gabarito, sous licence ', '. Fonts: Figtree and Gabarito, under the '), h('a', { href: 'polices/OFL-figtree.txt', target: '_blank', rel: 'noopener' }, 'SIL Open Font 1.1'), L('.', ' licence.')),
+    h('p', {}, L('Ambiances : ', 'Background sounds: '), Object.values(AMBIANCES).filter(x => x.p).flatMap((x, i) => [i ? L(' ; ', '; ') : '', h('b', {}, txt(x.nom)), L(' : ', ': '),
+      x.melange ? L('mélange des deux précédents', 'a mix of the previous two') : h('a', { href: COMMONS + encodeURI(x.u), target: '_blank', rel: 'noopener' }, L(`« ${txt(x.titre)} »`, `“${txt(x.titre)}”`) + `, ${x.a}`), ', ',
+      x.lu ? h('a', { href: CC + x.lu, target: '_blank', rel: 'noopener' }, x.l) : txt(x.l)]), L('. Ces enregistrements ont été coupés, filtrés et mis au même volume.', '. These recordings have been cut, filtered and set to the same volume.')),
+    h('p', {}, L('Les noms viennent de Wikipédia et les photos de Wikimedia Commons. Les sons viennent de Wikimedia Commons et de xeno-canto. Les photos ont été réduites, et quelques-unes recadrées ; les sons ont été coupés à dix secondes au plus, filtrés et mis au même volume. Chaque œuvre, extrait compris, reste sous la licence choisie par son auteur. Les licences « NC » interdisent tout usage commercial.',
+      'Names come from Wikipedia, with a few in the form most used in Europe (Red-throated Diver, Goosander…), and photos from Wikimedia Commons. Sounds come from Wikimedia Commons and xeno-canto. Photos have been reduced, and a few cropped; sounds have been cut to ten seconds at most, filtered and set to the same volume. Each work, excerpts included, remains under the licence chosen by its author. “NC” licences forbid any commercial use.')),
+    SOSIES.length > 0 && h('p', {}, L('Les paires et leurs critères viennent du guide « Oiseaux qui se ressemblent : guide de distinction », établi notamment d’après l’INPN, la LPO, la RSPB et les Wildlife Trusts.',
+      'The pairs and their clues come from the French guide “Oiseaux qui se ressemblent : guide de distinction”, based in part on the INPN, the LPO, the RSPB and The Wildlife Trusts. They were translated for this version; months and regions refer to France.')),
     h('ul', {}, [...fiches.values()].flatMap(o => [...o.photos.map((p, k) => credit({ id: o.id, photo: k })), ...(SONS[o.id] ? [creditSon(o.id)] : [])].map(c => { c.prepend(h('b', {}, o.nom), ' '); return h('li', {}, c); }))));
 }
 

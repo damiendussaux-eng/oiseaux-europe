@@ -10,25 +10,29 @@ window.horsLigne = (() => {
   const panneau = cree('section', '', { className: 'horsligne', hidden: true });
   const texte = cree('p', '', {}), jauge = cree('progress', '', { max: 1, value: 0, hidden: true });
   const garder = cree('button', '', { type: 'button', className: 'second', id: 'hors-ligne' });
-  const installer = cree('button', "Installer l'application", { type: 'button', className: 'second', id: 'installer', hidden: true });
-  const boutons = cree('div', '', { className: 'boutons' });
-  texte.setAttribute('role', 'status'); jauge.setAttribute('aria-label', 'Téléchargement');
-  boutons.append(garder, installer); panneau.append(cree('h2', 'Sans connexion'), texte, jauge, boutons);
+  const installer = cree('button', '', { type: 'button', className: 'second', id: 'installer', hidden: true });
+  const titre = cree('h2'), boutons = cree('div', '', { className: 'boutons' });
+  texte.setAttribute('role', 'status');
+  boutons.append(garder, installer); panneau.append(titre, texte, jauge, boutons);
 
   let jeu = null, invite = null, arret = null, etat = null, panne = false;
 
   function montrer() {
     if (!etat) return;
+    const L = window.L, Mo = L('Mo', 'MB'); // L(français, anglais) : définie par le quiz, qui prévient d'un changement de langue
+    titre.textContent = L('Sans connexion', 'Offline');
+    installer.textContent = L("Installer l'application", 'Install the app');
+    jauge.setAttribute('aria-label', L('Téléchargement', 'Download'));
     const reste = etat.manquants.reduce((s, [, o]) => s + o, 0), fait = etat.total - reste, tout = !etat.manquants.length;
     panneau.hidden = false;
     jauge.hidden = !arret; jauge.value = fait / etat.total;
     garder.hidden = tout;
-    garder.textContent = arret ? 'Arrêter' : fait && lire() ? `Reprendre (${mo(reste)} Mo)` : `Télécharger (${mo(reste)} Mo)`;
-    texte.textContent = arret ? `Téléchargement : ${mo(fait)} Mo sur ${mo(etat.total)}.`
-      : tout ? 'Toutes les photos et tous les sons sont sur cet appareil. Vous pouvez jouer sans connexion.'
-      : panne ? 'Le téléchargement s’est arrêté. Vérifiez la connexion et la place libre, puis reprenez.'
-      : 'Téléchargez toutes les photos et tous les sons pour jouer partout, même sans réseau.';
-    if (iphone && !arret) texte.textContent += ' Pour ajouter le quiz à l’écran d’accueil : Partager, puis « Sur l’écran d’accueil ».';
+    garder.textContent = arret ? L('Arrêter', 'Stop') : `${fait && lire() ? L('Reprendre', 'Resume') : L('Télécharger', 'Download')} (${mo(reste)} ${Mo})`;
+    texte.textContent = arret ? L(`Téléchargement : ${mo(fait)} Mo sur ${mo(etat.total)}.`, `Downloading: ${mo(fait)} MB of ${mo(etat.total)}.`)
+      : tout ? L('Toutes les photos et tous les sons sont sur cet appareil. Vous pouvez jouer sans connexion.', 'All the photos and sounds are on this device. You can play offline.')
+      : panne ? L('Le téléchargement s’est arrêté. Vérifiez la connexion et la place libre, puis reprenez.', 'The download stopped. Check your connection and free space, then resume.')
+      : L('Téléchargez toutes les photos et tous les sons pour jouer partout, même sans réseau.', 'Download all the photos and sounds to play anywhere, even without a network.');
+    if (iphone && !arret) texte.textContent += L(' Pour ajouter le quiz à l’écran d’accueil : Partager, puis « Sur l’écran d’accueil ».', ' To add the quiz to your home screen: Share, then “Add to Home Screen”.');
     installer.hidden = !invite;
   }
   const demander = async () => {
@@ -58,6 +62,7 @@ window.horsLigne = (() => {
     if (etat.manquants.length && !signal.aborted) { panne = true; montrer(); } // reçus mais pas gardés : plus de place
   }
   garder.onclick = telecharger;
+  addEventListener('langue', montrer);
 
   addEventListener('beforeinstallprompt', e => { e.preventDefault(); invite = e; montrer(); });
   addEventListener('appinstalled', () => { invite = null; montrer(); });
