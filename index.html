@@ -859,6 +859,8 @@ function credits() {
     h('div.titre', {}, boutonAccueil(), boutonMuet()),
     h('h1', {}, L('Crédits des photos, des chants et des ambiances', 'Credits for photos, songs and background sounds')),
     h('p', {}, L('Quizozio ne vous demande aucune donnée personnelle : ', 'Quizozio does not ask for any personal data: '), h('a', { href: L('confidentialite.html', 'confidentialite.html#en') }, L('politique de confidentialité', 'privacy policy')), L('. Polices d’écriture : Figtree et Gabarito, sous licence ', '. Fonts: Figtree and Gabarito, under the '), h('a', { href: 'polices/OFL-figtree.txt', target: '_blank', rel: 'noopener' }, 'SIL Open Font 1.1'), L('.', ' licence.')),
+    h('p', {}, L('© 2026 Damien Dussaux. Tous droits réservés : le code et les textes de Quizozio ne peuvent pas être réutilisés sans son accord. Les photos, les sons, les musiques et les polices restent sous la licence de leurs auteurs.',
+      '© 2026 Damien Dussaux. All rights reserved: the code and texts of Quizozio may not be reused without permission. Photos, sounds, music and fonts remain under their authors’ licences.')),
     h('p', {}, L('Ambiances : ', 'Background sounds: '), Object.values(AMBIANCES).filter(x => x.p).flatMap((x, i) => [i ? L(' ; ', '; ') : '', h('b', {}, txt(x.nom)), L(' : ', ': '),
       x.melange ? L('mélange des deux précédents', 'a mix of the previous two') : h('a', { href: COMMONS + encodeURI(x.u), target: '_blank', rel: 'noopener' }, L(`« ${txt(x.titre)} »`, `“${txt(x.titre)}”`) + `, ${x.a}`), ', ',
       x.lu ? h('a', { href: CC + x.lu, target: '_blank', rel: 'noopener' }, x.l) : txt(x.l)]), L('. Ces enregistrements ont été coupés, filtrés et mis au même volume.', '. These recordings have been cut, filtered and set to the same volume.')),
