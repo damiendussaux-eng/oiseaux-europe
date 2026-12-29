@@ -89,8 +89,14 @@ legend{padding:0;margin-bottom:10px;font:600 19px/1.2 var(--titre)}
 .muet{flex:none;display:grid;place-items:center;width:44px;height:44px;padding:0;border:0;border-radius:50%;background:var(--creux);color:inherit;cursor:pointer}
 .muet svg{width:24px;height:24px;fill:currentColor}
 .outils{display:flex;align-items:center;gap:8px}
-.langue{min-height:44px;padding:0 16px;border:0;border-radius:22px;background:var(--creux);font-weight:600}
-.mentions{padding-top:4px;font-size:14px;color:var(--doux)}
+.langue{display:inline-flex;align-items:center;gap:7px;min-height:44px;padding:0 13px;border:0;border-radius:22px;background:var(--creux);font-weight:600}
+/* drapeaux dessinés : Windows n'affiche pas les drapeaux en émoji */
+.drapeau{flex:none;width:21px;height:14px;border-radius:2px;box-shadow:0 0 0 1px #0000002e;background:center/100% 100%}
+.drapeau.fr{background-image:linear-gradient(90deg,#0055a4 33.4%,#fff 33.4% 66.6%,#ef4135 66.6%)}
+.drapeau.gb{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 60 40'%3E%3CclipPath id='a'%3E%3Cpath d='M30 20h30v20zv20H0zH0V0zV0h30z'/%3E%3C/clipPath%3E%3Cpath fill='%23012169' d='M0 0h60v40H0z'/%3E%3Cpath stroke='%23fff' stroke-width='8' d='m0 0 60 40m0-40L0 40'/%3E%3Cpath clip-path='url(%23a)' stroke='%23c8102e' stroke-width='5' d='m0 0 60 40m0-40L0 40'/%3E%3Cpath stroke='%23fff' stroke-width='13' d='M30 0v40M0 20h60'/%3E%3Cpath stroke='%23c8102e' stroke-width='8' d='M30 0v40M0 20h60'/%3E%3C/svg%3E")}
+.mentions{padding-top:4px;font-size:14px;color:var(--doux);overflow-wrap:anywhere}
+.mentions p+p{margin-top:4px}
+@media(max-width:350px){.titre{flex-wrap:wrap}}
 .barre .muet,.score .muet{background:#ffffff26;color:#fff}
 .score{position:relative}.score .muet{position:absolute;top:12px;right:max(12px,3vw);z-index:1}
 .avec-icone{display:inline-flex;align-items:center;justify-content:center;gap:8px}
@@ -307,6 +313,7 @@ const JUMEAUX = {
     ['Faucon crécerellette', 'Faucon crécerelle'], ['Busard pâle', 'Busard Saint-Martin'], ['Busard pâle', 'Busard cendré'], ['Fuligule milouinan', 'Fuligule morillon']],
 };
 const NOMBRES = [5, 10, 15, 20];
+const COURRIEL = 'damien.dussaux@mailbox.org'; // affiché en bas de l'accueil, pour signaler une erreur
 const CLE = 'quiz-oiseaux-reglages';
 const CLES_ERREURS = { photo: 'quiz-oiseaux-erreurs', chant: 'quiz-oiseaux-erreurs-chant', paires: 'quiz-oiseaux-erreurs-paires' }; // trois listes : reconnaître à l'œil, à l'oreille et distinguer deux sosies s'apprennent séparément
 const MODES = ['nom', 'photo', 'chant', 'carte', 'paires'];
@@ -553,7 +560,7 @@ function boutonMuet() {
 }
 const boutonAccueil = () => h('button.second.avec-icone', { type: 'button', onclick: () => aller('accueil') }, dessin('maison'), L('Accueil', 'Home'));
 // Écrit dans l'autre langue, pour que ceux qui ne lisent pas la page le comprennent.
-const boutonLangue = () => h('button.langue', { type: 'button', id: 'langue', lang: L('en', 'fr'), onclick: changerLangue, 'aria-label': L('Switch to English', 'Passer en français') }, L('English', 'Français'));
+const boutonLangue = () => h('button.langue', { type: 'button', id: 'langue', lang: L('en', 'fr'), onclick: changerLangue, 'aria-label': L('Switch to English', 'Passer en français') }, h(L('i.drapeau.gb', 'i.drapeau.fr'), { 'aria-hidden': 'true' }), L('English', 'Français'));
 
 /* ---------- état ---------- */
 let S = { vue: 'accueil', reglages: { mode: 'nom', famille: 'toutes', groupe: 'tous', nombre: 10, ambiance: 'musique' }, partie: null };
@@ -699,7 +706,7 @@ function accueil() {
   ajuster();
   return h('div.accueil', {}, vitrine,
     h('form.reglages', { onsubmit: e => e.preventDefault() },
-      h('div', {}, h('div.titre', {}, h('h1', {}, 'Quizozio'), h('div.outils', {}, boutonLangue(), boutonMuet())), h('p.sous-titre', {}, L('Le jeu pour apprendre à reconnaître les oiseaux', 'The game for learning to recognise birds')),
+      h('div', {}, h('div.titre', {}, h('h1', {}, 'Quizozio'), h('div.outils', {}, boutonLangue(), boutonMuet())), h('p.sous-titre', {}, L("Le jeu pour apprendre à reconnaître les oiseaux d'Europe", 'The game for learning to recognise the birds of Europe')),
         h('p.compte', {}, L(`${OISEAUX.length} oiseaux à reconnaître en photo, dont ${Object.keys(SONS).length} aussi à l’oreille${SOSIES.length ? `, et ${SOSIES.length} paires d’oiseaux à distinguer` : ''}.`,
           `${OISEAUX.length} birds to recognise in photos, ${Object.keys(SONS).length} of them by ear too${SOSIES.length ? `, and ${SOSIES.length} pairs of birds to tell apart` : ''}.`))),
       h('fieldset', {}, h('legend', {}, L('Mode de jeu', 'Game mode')), h('div.choix.modes', {},
@@ -707,7 +714,7 @@ function accueil() {
         Object.keys(SONS).length > 0 && choixMode('chant', L('Trouver au chant', 'Find by song'), L('un son, quatre noms', 'one sound, four names')), choixMode('carte', L('Retourner la carte', 'Flip the card'), L('une photo, le nom au dos', 'a photo, the name on the back')),
         SOSIES.length > 0 && choixMode('paires', L('Identifier les paires', 'Tell the pairs apart'), L('deux oiseaux qui se ressemblent, lequel est lequel ?', 'two birds that look alike: which is which?')))),
       h('fieldset', {}, h('legend', {}, L('Nombre de questions', 'Number of questions')), h('div.choix.nombres', {}, NOMBRES.map(n => radio('nombre', n, String(n))))),
-      h('fieldset', {}, h('legend', {}, L('Famille à réviser', 'Family to practise')), h('div.choix.familles', {},
+      h('fieldset', {}, h('legend', {}, L('Famille à reconnaître', 'Family to recognise')), h('div.choix.familles', {},
         Object.entries(FAMILLES).flatMap(([k, f]) => [
           radio('famille', k, [h('b', {}, txt(f.nom)), h('small', {}, k !== 'erreurs' ? txt(f.detail) : erreurs.length ? aRevoir(erreurs.length, r.mode) : L('aucune pour le moment', 'none for now'))]),
           k === 'passereaux' && groupes, k === 'erreurs' && panneauErreurs]))),
@@ -717,7 +724,8 @@ function accueil() {
       h('div.pied', {}, h('button.principal', { type: 'submit', id: 'commencer', onclick: e => { e.preventDefault(); commencer(); } }, L('Commencer', 'Start')),
         h('button.lien', { type: 'button', onclick: () => aller('credits') }, L('Crédits', 'Credits'))),
       h('footer.mentions', {}, h('p', {}, L('Créée par Damien Dussaux à l’aide de Claude Opus 5.6.', 'Created by Damien Dussaux with the help of Claude Opus 5.6.')),
-        h('p', {}, L('Sources : Wikimedia Commons, Wikipédia, xeno-canto, INPN, LPO, RSPB et The Wildlife Trusts.', 'Sources: Wikimedia Commons, Wikipedia, xeno-canto, INPN, LPO, RSPB and The Wildlife Trusts.')))));
+        h('p', {}, L('Sources : Wikimedia Commons, Wikipédia, xeno-canto, INPN, LPO, RSPB et The Wildlife Trusts.', 'Sources: Wikimedia Commons, Wikipedia, xeno-canto, INPN, LPO, RSPB and The Wildlife Trusts.')),
+        h('p', {}, L('Quizozio peut comporter des erreurs. Si vous en trouvez, veuillez écrire à ', 'Quizozio may contain errors. If you find any, please write to '), h('a', { href: `mailto:${COURRIEL}?subject=Quizozio` }, COURRIEL), '.'))));
 }
 // « 3 oiseaux à revoir », « 1 paire à revoir », « 2 oiseaux à réécouter »
 const combien = (n, mode, un = n) => { const p = mode === 'paires'; return `${n > 1 ? n : un} ${L(p ? 'paire' : 'oiseau', p ? 'pair' : 'bird')}${n > 1 ? L(p ? 's' : 'x', 's') : ''}`; };

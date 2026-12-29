@@ -1,6 +1,6 @@
 # Quizozio
 
-**Le jeu pour apprendre à reconnaître les oiseaux**
+**Le jeu pour apprendre à reconnaître les oiseaux d'Europe**
 
 Quiz gratuit et sans publicité pour apprendre à reconnaître 346 oiseaux d'Europe en photo, dont 345 aussi au chant. La plupart des oiseaux ont cinq à sept photos différentes, qui changent d'une partie à l'autre : c'est l'oiseau qu'on apprend, pas l'image. Un mode montre côte à côte deux oiseaux qui se ressemblent (220 paires) et explique comment les distinguer. Il s'installe sur le téléphone, marche sans connexion et existe en français et en anglais.
 
