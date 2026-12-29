@@ -281,7 +281,7 @@ const JUMEAUX = {
     ['Bergeronnette grise', 'Bergeronnette de Yarrell'], ['Grimpereau des jardins', 'Grimpereau des bois'], ['Mésange nonnette', 'Mésange boréale'], ['Pouillot véloce', 'Pouillot fitis'],
     ['Rousserolle effarvatte', 'Rousserolle verderolle'], ['Martinet noir', 'Martinet pâle'], ['Puffin yelkouan', 'Puffin des Baléares'], ['Puffin des Anglais', 'Puffin yelkouan'],
     ['Puffin des Anglais', 'Puffin des Baléares'], ['Goéland pontique', 'Goéland argenté'], ['Goéland pontique', 'Goéland leucophée'], ['Goéland bourgmestre', 'Goéland à ailes blanches'],
-    ['Moineau cisalpin', 'Moineau domestique'], ['Faucon crécerellette', 'Faucon crécerelle'], ['Busard pâle', 'Busard cendré'], ['Busard pâle', 'Busard Saint-Martin'], ['Gobemouche à collier', 'Gobemouche noir'],
+    ['Moineau cisalpin', 'Moineau domestique'], ['Faucon crécerellette', 'Faucon crécerelle'], ['Busard pâle', 'Busard cendré'], ['Busard pâle', 'Busard Saint-Martin'], ['Busard Saint-Martin', 'Busard cendré'], ['Gobemouche à collier', 'Gobemouche noir'],
     ['Pipit spioncelle', 'Pipit maritime'], ['Pipit farlouse', 'Pipit des arbres'], ['Pipit de Richard', 'Pipit rousseline'], ['Sterne de Dougall', 'Sterne pierregarin'], ['Sterne de Dougall', 'Sterne arctique'],
     ['Pie-grièche méridionale', 'Pie-grièche grise'], ['Marouette de Baillon', 'Marouette poussin'], ['Labbe pomarin', 'Labbe parasite'], ['Oie des moissons', 'Oie à bec court']],
   chant: [['Sterne pierregarin', 'Sterne arctique'], ['Goéland argenté', 'Goéland leucophée'], ['Corneille noire', 'Corneille mantelée'], ['Buse variable', 'Buse pattue'],
@@ -666,7 +666,7 @@ function accueil() {
   ajuster();
   return h('div.accueil', {}, vitrine,
     h('form.reglages', { onsubmit: e => e.preventDefault() },
-      h('div', {}, h('div.titre', {}, h('h1', {}, 'Quizozio'), boutonMuet()), h('p.sous-titre', {}, 'Le jeu pour apprendre à reconnaître les oiseaux'), h('p.compte', {}, `${OISEAUX.length} oiseaux à reconnaître en photo, dont ${Object.keys(SONS).length} aussi à l’oreille${SOSIES.length ? `, et ${SOSIES.length} paires de sosies` : ''}.`)),
+      h('div', {}, h('div.titre', {}, h('h1', {}, 'Quizozio'), boutonMuet()), h('p.sous-titre', {}, 'Le jeu pour apprendre à reconnaître les oiseaux'), h('p.compte', {}, `${OISEAUX.length} oiseaux à reconnaître en photo, dont ${Object.keys(SONS).length} aussi à l’oreille${SOSIES.length ? `, et ${SOSIES.length} paires d’oiseaux à distinguer` : ''}.`)),
       h('fieldset', {}, h('legend', {}, 'Mode de jeu'), h('div.choix.modes', {},
         choixMode('nom', 'Trouver le nom', 'une photo, quatre noms'), choixMode('photo', 'Trouver la photo', 'un nom, quatre photos'),
         Object.keys(SONS).length > 0 && choixMode('chant', 'Trouver au chant', 'un son, quatre noms'), choixMode('carte', 'Retourner la carte', 'une photo, le nom au dos'),
