@@ -8,7 +8,7 @@ Les noms viennent de Wikipédia, les photos de Wikimedia Commons, les sons de Wi
 
 ## Droits
 
-© 2026 Damien Dussaux. Tous droits réservés : le code et les textes de Quizozio ne peuvent pas être réutilisés sans son accord. Les photos, les sons, les musiques et les polices restent sous la licence de leurs auteurs.
+© 2026 Damien Dussaux. Tous droits réservés : le code et les textes de Quizozio ne peuvent pas être réutilisés sans son accord. Les photos, les sons, les musiques et les polices restent sous la licence de leurs auteurs.
 
 ## In English
 
