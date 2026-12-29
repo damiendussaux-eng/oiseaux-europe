@@ -1,8 +1,8 @@
 // Service worker : fait marcher le quiz sans connexion. Fichier produit par outils/8-application.ps1, ne pas modifier à la main.
 const FICHIERS = {
-  'index.html': ['4daee4bb6fcc', 61308],
+  'index.html': ['a9abc55fc017', 61432],
   'data.js': ['87f2cbe15b74', 461040],
-  'chants.js': ['f6014b403657', 70540],
+  'chants.js': ['ad87ed2339ab', 82803],
   'paires.js': ['57af60bc1688', 92087],
   'horsligne.js': ['21eda5b56825', 6190],
   'horsligne.css': ['b72bb8fdd9a9', 666],
@@ -37,7 +37,12 @@ const FICHIERS = {
   'paquets/c30.js': ['80692d3f4259', 697481],
   'paquets/c31.js': ['d92778228108', 820355],
   'paquets/c32.js': ['407f10277231', 858076],
-  'paquets/c33.js': ['7c57367f6991', 374958],
+  'paquets/c33.js': ['0daff7441c5a', 802880],
+  'paquets/c34.js': ['f74074ab52dd', 737442],
+  'paquets/c35.js': ['ebd3772e013a', 606020],
+  'paquets/c36.js': ['8ed457d95f24', 713592],
+  'paquets/c37.js': ['ea1c213058a7', 743536],
+  'paquets/c38.js': ['8645c63fbcaf', 695784],
   'paquets/c4.js': ['4c8453164bd3', 859164],
   'paquets/c5.js': ['493e12684b42', 857518],
   'paquets/c6.js': ['5493b6c9222b', 859178],
@@ -363,7 +368,7 @@ const FICHIERS = {
   'paquets/p98.js': ['c7ae1e083f1b', 743907],
   'paquets/p99.js': ['68f842953956', 355490]
 }; // { chemin : [empreinte, octets] }
-const COQUE = 'oiseaux-coque-a393b46639', PAQUETS = 'oiseaux-paquets', POLICES = 'oiseaux-polices';
+const COQUE = 'oiseaux-coque-7019762e97', PAQUETS = 'oiseaux-paquets', POLICES = 'oiseaux-polices';
 const FEUILLE = 'https://fonts.googleapis.com/css2?family=Figtree:ital,wght@0,400;0,600;1,400&family=Gabarito:wght@600;800&display=swap';
 const base = new URL('./', self.location).href;
 const estPaquet = f => f.startsWith('paquets/');
