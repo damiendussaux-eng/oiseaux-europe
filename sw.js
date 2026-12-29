@@ -1,8 +1,8 @@
 // Service worker : fait marcher le quiz sans connexion. Fichier produit par outils/8-application.ps1, ne pas modifier à la main.
 const FICHIERS = {
-  'index.html': ['a9abc55fc017', 61432],
+  'index.html': ['493f0351af57', 62191],
   'data.js': ['87f2cbe15b74', 461040],
-  'chants.js': ['ad87ed2339ab', 82803],
+  'chants.js': ['861098d010c0', 92224],
   'paires.js': ['57af60bc1688', 92087],
   'horsligne.js': ['21eda5b56825', 6190],
   'horsligne.css': ['b72bb8fdd9a9', 666],
@@ -37,13 +37,19 @@ const FICHIERS = {
   'paquets/c30.js': ['80692d3f4259', 697481],
   'paquets/c31.js': ['d92778228108', 820355],
   'paquets/c32.js': ['407f10277231', 858076],
-  'paquets/c33.js': ['0daff7441c5a', 802880],
-  'paquets/c34.js': ['f74074ab52dd', 737442],
-  'paquets/c35.js': ['ebd3772e013a', 606020],
-  'paquets/c36.js': ['8ed457d95f24', 713592],
-  'paquets/c37.js': ['ea1c213058a7', 743536],
-  'paquets/c38.js': ['8645c63fbcaf', 695784],
+  'paquets/c33.js': ['bd63e5599123', 802881],
+  'paquets/c34.js': ['edc035a38f57', 817863],
+  'paquets/c35.js': ['9a331030c34c', 760457],
+  'paquets/c36.js': ['e37846ff3372', 740505],
+  'paquets/c37.js': ['54d9627294f2', 649829],
+  'paquets/c38.js': ['5e5804d28138', 825088],
+  'paquets/c39.js': ['f24bdeecdfc5', 705538],
   'paquets/c4.js': ['4c8453164bd3', 859164],
+  'paquets/c40.js': ['446da65d80f2', 791529],
+  'paquets/c41.js': ['6986c22068ec', 764077],
+  'paquets/c42.js': ['4d794758d4fc', 777110],
+  'paquets/c43.js': ['98e9411f81fe', 852533],
+  'paquets/c44.js': ['e41769c44989', 107417],
   'paquets/c5.js': ['493e12684b42', 857518],
   'paquets/c6.js': ['5493b6c9222b', 859178],
   'paquets/c7.js': ['0b09d6a6559b', 856428],
@@ -368,7 +374,7 @@ const FICHIERS = {
   'paquets/p98.js': ['c7ae1e083f1b', 743907],
   'paquets/p99.js': ['68f842953956', 355490]
 }; // { chemin : [empreinte, octets] }
-const COQUE = 'oiseaux-coque-7019762e97', PAQUETS = 'oiseaux-paquets', POLICES = 'oiseaux-polices';
+const COQUE = 'oiseaux-coque-c398249bf4', PAQUETS = 'oiseaux-paquets', POLICES = 'oiseaux-polices';
 const FEUILLE = 'https://fonts.googleapis.com/css2?family=Figtree:ital,wght@0,400;0,600;1,400&family=Gabarito:wght@600;800&display=swap';
 const base = new URL('./', self.location).href;
 const estPaquet = f => f.startsWith('paquets/');
