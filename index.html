@@ -250,6 +250,30 @@ legend{padding:0;margin-bottom:10px;font:600 19px/1.2 var(--titre)}
   .barre .lien{font-size:15px}
   .rep{min-height:50px;font-size:17px}
 }
+/* téléphones : une photo par ligne, sur toute la largeur ; le nom demandé et le verdict restent visibles pendant le défilement */
+@media(max-width:600px),(max-height:500px) and (max-width:1000px){
+  .quatre,.sous,.duel .paire,.duel.fini .paire{width:min(100%,max(300px,calc((100vh - 130px)*1.333)))}
+  .quatre,.duel .paire,.fiche.paire{grid-template-columns:minmax(0,1fr)}
+  .quatre{gap:12px;margin:12px auto}
+  .scene:not(.duel) .tuile,.duel .tuile{aspect-ratio:auto;scroll-margin:96px 0 184px}
+  .scene .tuile .cadre{height:auto;aspect-ratio:4/3}
+  .duel:not(.fini) .cote,.duel.fini .cote{width:100%;grid-template-columns:minmax(0,1fr)}
+  .duel .paire{gap:12px}.duel.fini .paire{gap:24px}
+  .duel .criteres h2{font-size:20px}.duel .criteres ul{font-size:16px}
+  .une-colonne .entete{position:sticky;top:0;z-index:2;margin-inline:calc(-1*max(16px,3vw));padding:8px max(16px,3vw);background:var(--bg)}
+  .une-colonne .entete h1{font-size:clamp(24px,7vw,32px)}
+  .une-colonne.fini .sous{position:sticky;bottom:0;z-index:2;padding:12px 0;background:var(--bg);box-shadow:-16px 0 var(--bg),16px 0 var(--bg)}
+  .une-colonne.fini .verdict{min-height:0;gap:2px 12px}
+  .une-colonne .verdict strong{font-size:18px}.une-colonne .verdict .latin{font-size:15px}.une-colonne .verdict .credit{font-size:12px}
+  .une-colonne .verdict .principal{padding-inline:16px;grid-row:1/3}.une-colonne .verdict .credit{grid-column:1/-1;grid-row:3}
+  .duel.fini .suite{position:sticky;bottom:0;z-index:2;margin-top:12px;padding:10px 0;background:var(--bg);box-shadow:-16px 0 var(--bg),16px 0 var(--bg)}
+}
+@media(max-height:500px) and (max-width:1000px){ /* téléphone couché : peu de hauteur, on la garde pour la photo */
+  .une-colonne .entete{position:static}
+  .quatre,.duel .paire,.duel.fini .paire{width:min(100%,max(300px,calc((100vh - 84px)*1.333)))}
+  .une-colonne.fini .sous{width:min(100%,640px);padding:8px 0}.une-colonne .verdict .latin{display:none}.une-colonne .verdict .credit{grid-column:1;grid-row:2}
+  .scene:not(.duel) .tuile,.duel .tuile{scroll-margin:12px 0 76px}
+}
 @media(hover:none){.rep:not(.bon,.faux) kbd{display:none}}
 </style>
 </head>
@@ -743,7 +767,7 @@ function partie() {
   const dernier = P.i === P.questions.length - 1;
   const continuer = () => h('button.principal', { type: 'button', id: 'suite', onclick: suite }, dernier ? L('Voir le résultat', 'See the result') : L('Question suivante', 'Next question'));
   const verdict = h('div.verdict', { role: 'status' }, fini && P.mode !== 'paires' && [
-    h('strong', {}, juste(q) ? L('Bonne réponse', 'Correct') : P.mode !== 'photo' ? L(`C'était : ${o.nom}`, `It was: ${o.nom}`) : L('Raté, la bonne photo est marquée ✓', 'Missed, the right photo is marked ✓')),
+    h('strong', {}, juste(q) ? L('Bonne réponse', 'Correct') : P.mode !== 'photo' ? L(`C'était : ${o.nom}`, `It was: ${o.nom}`) : L('Raté, la bonne photo est marquée ✓', 'Missed, the right photo is marked ✓')),
     h('p.latin', {}, o.latin),
     P.mode === 'chant' && h('div', {}, boutonSon(q.id, L('Réécouter', 'Play again'))),
     P.mode !== 'photo' && credit(q), P.mode === 'chant' && creditSon(q.id),
@@ -787,7 +811,7 @@ function partie() {
         h('kbd', { 'aria-hidden': 'true' }, !fini ? String(i + 1) : c.id === q.id ? '✓' : i === q.rep ? '✕' : String(i + 1)), parId.get(c.id).nom))),
       verdict)));
 
-  return h('div.partie', {}, barre, h('div.scene', {},
+  return h('div.partie', {}, barre, h('div.scene.une-colonne' + (fini ? '.fini' : ''), {},
     h('div.entete', {}, h('p', {}, L('Quelle photo montre cet oiseau ?', 'Which photo shows this bird?')), h('h1', {}, o.nom)),
     h('div.quatre', {}, q.choix.map((c, i) => {
       const nom = parId.get(c.id).nom;
@@ -803,7 +827,9 @@ function repondre(i) {
   if (q.rep !== null || !q.choix[i]) return;
   q.rep = i; memoriser(q.id, juste(q)); afficher();
   const b = document.getElementById('suite');
-  b.focus({ preventScroll: true }); b.scrollIntoView({ block: 'nearest' });
+  b.focus({ preventScroll: true });
+  // Téléphone, photos l'une sous l'autre : le bouton reste collé en bas de l'écran, on amène plutôt la bonne photo sous les yeux.
+  (matchMedia('(max-width:600px),(max-height:500px) and (max-width:1000px)').matches && document.querySelector('.tuile.bon') || b).scrollIntoView({ block: 'nearest' });
 }
 function juger(bon) {
   const q = S.partie.questions[S.partie.i];
@@ -864,11 +890,11 @@ function credits() {
     h('p', {}, L('Ambiances : ', 'Background sounds: '), Object.values(AMBIANCES).filter(x => x.p).flatMap((x, i) => [i ? L(' ; ', '; ') : '', h('b', {}, txt(x.nom)), L(' : ', ': '),
       x.melange ? L('mélange des deux précédents', 'a mix of the previous two') : h('a', { href: COMMONS + encodeURI(x.u), target: '_blank', rel: 'noopener' }, L(`« ${txt(x.titre)} »`, `“${txt(x.titre)}”`) + `, ${x.a}`), ', ',
       x.lu ? h('a', { href: CC + x.lu, target: '_blank', rel: 'noopener' }, x.l) : txt(x.l)]), L('. Ces enregistrements ont été coupés, filtrés et mis au même volume.', '. These recordings have been cut, filtered and set to the same volume.')),
-    h('p', {}, L('Les noms viennent de Wikipédia et les photos de Wikimedia Commons. Les sons viennent de Wikimedia Commons et de xeno-canto. Les photos ont été réduites, et quelques-unes recadrées ; les sons ont été coupés à dix secondes au plus, filtrés et mis au même volume. Chaque œuvre, extrait compris, reste sous la licence choisie par son auteur. Les licences « NC » interdisent tout usage commercial.',
-      'Names come from Wikipedia, with a few in the form most used in Europe (Red-throated Diver, Goosander…), and photos from Wikimedia Commons. Sounds come from Wikimedia Commons and xeno-canto. Photos have been reduced, and a few cropped; sounds have been cut to ten seconds at most, filtered and set to the same volume. Each work, excerpts included, remains under the licence chosen by its author. “NC” licences forbid any commercial use.')),
+    h('p', {}, L('Les noms viennent de Wikipédia et les photos de Wikimedia Commons. Les sons viennent de Wikimedia Commons et de xeno-canto. Les photos ont été réduites, et celles marquées « recadrée » ont été recadrées autour de l’oiseau ; les sons ont été coupés à dix secondes au plus, filtrés et mis au même volume. Chaque œuvre, extrait compris, reste sous la licence choisie par son auteur. Les licences « NC » interdisent tout usage commercial.',
+      'Names come from Wikipedia, with a few in the form most used in Europe (Red-throated Diver, Goosander…), and photos from Wikimedia Commons. Sounds come from Wikimedia Commons and xeno-canto. Photos have been reduced, and those marked “cropped” have been cropped around the bird; sounds have been cut to ten seconds at most, filtered and set to the same volume. Each work, excerpts included, remains under the licence chosen by its author. “NC” licences forbid any commercial use.')),
     SOSIES.length > 0 && h('p', {}, L('Les paires et leurs critères viennent du guide « Oiseaux qui se ressemblent : guide de distinction », établi notamment d’après l’INPN, la LPO, la RSPB et les Wildlife Trusts.',
       'The pairs and their clues come from the French guide “Oiseaux qui se ressemblent : guide de distinction”, based in part on the INPN, the LPO, the RSPB and The Wildlife Trusts. They were translated for this version; months and regions refer to France.')),
-    h('ul', {}, [...fiches.values()].flatMap(o => [...o.photos.map((p, k) => credit({ id: o.id, photo: k })), ...(SONS[o.id] ? [creditSon(o.id)] : [])].map(c => { c.prepend(h('b', {}, o.nom), ' '); return h('li', {}, c); }))));
+    h('ul', {}, [...fiches.values()].flatMap(o => [...o.photos.map((p, k) => { const c = credit({ id: o.id, photo: k }); if (p.r) c.append(L(', recadrée', ', cropped')); return c; }), ...(SONS[o.id] ? [creditSon(o.id)] : [])].map(c => { c.prepend(h('b', {}, o.nom), ' '); return h('li', {}, c); }))));
 }
 
 /* ---------- démarrage (reprend la partie en cours après une mise à jour de la page) ---------- */
