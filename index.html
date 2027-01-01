@@ -22,7 +22,7 @@
   --titre:Gabarito,"Trebuchet MS",system-ui,sans-serif}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-html,body{height:100%}
+html,body{height:100%;overscroll-behavior-y:none} /* glisser le doigt vers le bas ne recharge pas la page */
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip}
 h1,h2{font-family:var(--titre);font-weight:800;line-height:1.05;margin:0;text-wrap:balance}
 p{margin:0}img{display:block;max-width:100%}
@@ -157,8 +157,8 @@ legend{padding:0;margin-bottom:10px;font:600 19px/1.2 var(--titre)}
 
 /* carte à retourner */
 .memo{display:flex;flex-direction:column;align-items:center;gap:12px}
-.memo h1{text-align:center}
-.carte{display:block;width:min(100%,max(280px,calc((100vh - 310px)*1.333)));aspect-ratio:4/3;padding:0;border:0;border-radius:16px;background:none;perspective:1600px}
+.memo .amorce{text-align:center}.memo .regle{margin-top:6px;text-wrap:balance}
+.carte{display:block;width:min(100%,max(280px,calc((100vh - 344px)*1.333)));aspect-ratio:4/3;padding:0;border:0;border-radius:16px;background:none;perspective:1600px}
 .pivot{position:relative;display:block;width:100%;height:100%;transform-style:preserve-3d;transition:transform .5s cubic-bezier(.3,.7,.3,1)}
 .retournee .pivot{transform:rotateY(180deg)}
 .face{position:absolute;inset:0;overflow:hidden;border-radius:16px;backface-visibility:hidden;-webkit-backface-visibility:hidden;color:#fff}
@@ -179,7 +179,7 @@ legend{padding:0;margin-bottom:10px;font:600 19px/1.2 var(--titre)}
 @media(prefers-reduced-motion:reduce){.pivot{transition:none}}
 @media(max-height:500px) and (min-width:560px){
   .memo{display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-rows:auto 1fr auto;gap:10px 24px;padding-block:12px}
-  .memo .carte{grid-row:1/4;width:min(56vw,calc((100vh - 90px)*1.333))}.memo h1,.source{text-align:start}.memo .avis{margin:0}
+  .memo .carte{grid-row:1/4;width:min(56vw,calc((100vh - 90px)*1.333))}.memo .amorce,.source{text-align:start}.memo .avis{margin:0}
 }
 
 /* chant : le bouton d'écoute et la forme du son, qui se colore pendant la lecture */
@@ -735,7 +735,7 @@ function accueil() {
           `${OISEAUX.length} birds to recognise in photos, ${Object.keys(SONS).length} of them by ear too${SOSIES.length ? `, and ${SOSIES.length} pairs of birds to tell apart` : ''}.`))),
       h('fieldset', {}, h('legend', {}, L('Mode de jeu', 'Game mode')), h('div.choix.modes', {},
         choixMode('nom', L('Trouver le nom', 'Find the name'), L('une photo, quatre noms', 'one photo, four names')), choixMode('photo', L('Trouver la photo', 'Find the photo'), L('un nom, quatre photos', 'one name, four photos')),
-        Object.keys(SONS).length > 0 && choixMode('chant', L('Trouver au chant', 'Find by song'), L('un son, quatre noms', 'one sound, four names')), choixMode('carte', L('Retourner la carte', 'Flip the card'), L('une photo, le nom au dos', 'a photo, the name on the back')),
+        Object.keys(SONS).length > 0 && choixMode('chant', L('Trouver au chant', 'Find by song'), L('un son, quatre noms', 'one sound, four names')), choixMode('carte', L('Retourner la carte', 'Flip the card'), L('devinez, puis vérifiez au dos', 'guess, then check the back')),
         SOSIES.length > 0 && choixMode('paires', L('Identifier les paires', 'Tell the pairs apart'), L('deux oiseaux qui se ressemblent, lequel est lequel ?', 'two birds that look alike: which is which?')))),
       h('fieldset', {}, h('legend', {}, L('Nombre de questions', 'Number of questions')), h('div.choix.nombres', {}, NOMBRES.map(n => radio('nombre', n, String(n))))),
       h('fieldset', {}, h('legend', {}, L('Famille à reconnaître', 'Family to recognise')), h('div.choix.familles', {},
@@ -795,14 +795,17 @@ function partie() {
     const carte = h('button.carte', { type: 'button', id: 'carte', onclick: () => { q.vue = !q.vue; q.retournee = true; tourner(); } },
       h('span.pivot', {}, h('span.face', {}, photo(q, ''), h('span.consigne', {}, L('Appuyez pour voir le nom', 'Tap to see the name'))),
         h('span.face.dos', {}, h('b', {}, o.nom), h('i', { lang: 'la' }, o.latin), h('span.consigne', {}, L('Appuyez pour revoir la photo', 'Tap to see the photo again')))));
+    const titre = h('h1'), regle = h('p.regle');
     const tourner = () => {
       carte.classList.toggle('retournee', !!q.vue);
+      titre.textContent = q.retournee ? L('Aviez-vous trouvé ?', 'Did you get it right?') : L('Quel est cet oiseau ?', 'What is this bird?');
+      regle.textContent = q.retournee ? L('Touchez « Bon » si vous aviez deviné son nom, « Faux » sinon.', 'Tap “Right” if you had guessed its name, “Wrong” if not.') : L('Devinez son nom dans votre tête, puis touchez la photo pour vérifier.', 'Guess its name in your head, then tap the photo to check.');
       carte.setAttribute('aria-label', q.vue ? L(`${o.nom}. Revoir la photo`, `${o.nom}. See the photo again`) : q.retournee ? L(`Photo : ${o.nom}. Revoir le nom`, `Photo: ${o.nom}. See the name again`) : L('Oiseau à identifier. Retourner la carte pour voir le nom', 'Bird to identify. Flip the card to see the name'));
       avis.classList.toggle('cache', !q.retournee); source.classList.toggle('cache', !q.retournee); // restent affichés si le joueur revient à la photo
     };
     tourner();
     queueMicrotask(() => carte.focus({ preventScroll: true })); // Espace ou Entrée retourne la carte
-    return h('div.partie', {}, barre, h('div.scene.memo', {}, h('h1', {}, L('Quel est cet oiseau ?', 'What is this bird?')), carte, source, avis));
+    return h('div.partie', {}, barre, h('div.scene.memo', {}, h('div.amorce', { role: 'status' }, titre, regle), carte, source, avis));
   }
   if (P.mode !== 'photo') return h('div.partie', {}, barre, h('div.scene.deux', {},
     P.mode === 'chant' && !fini ? lecteur(q.id) : photo(q, fini ? o.nom : L('Oiseau à identifier', 'Bird to identify')),
@@ -899,8 +902,8 @@ function credits() {
     h('p', {}, L('Ambiances : ', 'Background sounds: '), Object.values(AMBIANCES).filter(x => x.p).flatMap((x, i) => [i ? L(' ; ', '; ') : '', h('b', {}, txt(x.nom)), L(' : ', ': '),
       x.melange ? L('mélange des deux précédents', 'a mix of the previous two') : h('a', { href: COMMONS + encodeURI(x.u), target: '_blank', rel: 'noopener' }, L(`« ${txt(x.titre)} »`, `“${txt(x.titre)}”`) + `, ${x.a}`), ', ',
       x.lu ? h('a', { href: CC + x.lu, target: '_blank', rel: 'noopener' }, x.l) : txt(x.l)]), L('. Ces enregistrements ont été coupés, filtrés et mis au même volume.', '. These recordings have been cut, filtered and set to the same volume.')),
-    h('p', {}, L('Les noms viennent de Wikipédia et les photos de Wikimedia Commons. Les sons viennent de Wikimedia Commons et de xeno-canto. Les photos ont été réduites, et celles marquées « recadrée » ont été recadrées autour de l’oiseau ; les sons ont été coupés à dix secondes au plus, filtrés et mis au même volume. Chaque œuvre, extrait compris, reste sous la licence choisie par son auteur. Les licences « NC » interdisent tout usage commercial.',
-      'Names come from Wikipedia, with a few in the form most used in Europe (Red-throated Diver, Goosander…), and photos from Wikimedia Commons. Sounds come from Wikimedia Commons and xeno-canto. Photos have been reduced, and those marked “cropped” have been cropped around the bird; sounds have been cut to ten seconds at most, filtered and set to the same volume. Each work, excerpts included, remains under the licence chosen by its author. “NC” licences forbid any commercial use.')),
+    h('p', {}, L('Les noms viennent de Wikipédia et les photos de Wikimedia Commons. Les sons viennent de Wikimedia Commons et de xeno-canto. Les photos ont été réduites, et celles marquées « recadrée » ont été recadrées autour de l’oiseau ; les sons ont été coupés à dix secondes au plus, leur bruit de fond a été réduit et leur volume égalisé. Chaque œuvre, extrait compris, reste sous la licence choisie par son auteur. Les licences « NC » interdisent tout usage commercial.',
+      'Names come from Wikipedia, with a few in the form most used in Europe (Red-throated Diver, Goosander…), and photos from Wikimedia Commons. Sounds come from Wikimedia Commons and xeno-canto. Photos have been reduced, and those marked “cropped” have been cropped around the bird; sounds have been cut to ten seconds at most, with background noise reduced and the volume evened out. Each work, excerpts included, remains under the licence chosen by its author. “NC” licences forbid any commercial use.')),
     SOSIES.length > 0 && h('p', {}, L('Les paires et leurs critères viennent du guide « Oiseaux qui se ressemblent : guide de distinction », établi notamment d’après l’INPN, la LPO, la RSPB et les Wildlife Trusts.',
       'The pairs and their clues come from the French guide “Oiseaux qui se ressemblent : guide de distinction”, based in part on the INPN, the LPO, the RSPB and The Wildlife Trusts. They were translated for this version; months and regions refer to France.')),
     h('ul', {}, [...fiches.values()].flatMap(o => [...o.photos.map((p, k) => { const c = credit({ id: o.id, photo: k }); if (p.r) c.append(L(', recadrée', ', cropped')); return c; }), ...(SONS[o.id] ? [creditSon(o.id)] : [])].map(c => { c.prepend(h('b', {}, o.nom), ' '); return h('li', {}, c); }))));
