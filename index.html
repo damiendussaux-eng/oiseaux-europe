@@ -828,8 +828,17 @@ function repondre(i) {
   q.rep = i; memoriser(q.id, juste(q)); afficher();
   const b = document.getElementById('suite');
   b.focus({ preventScroll: true });
-  // Téléphone, photos l'une sous l'autre : le bouton reste collé en bas de l'écran, on amène plutôt la bonne photo sous les yeux.
-  (matchMedia('(max-width:600px),(max-height:500px) and (max-width:1000px)').matches && document.querySelector('.tuile.bon') || b).scrollIntoView({ block: 'nearest' });
+  // Téléphone, photos l'une sous l'autre : le bouton reste collé en bas de l'écran, on amène plutôt les photos sous les yeux.
+  // Après une erreur, la photo choisie reste d'abord à l'écran, en rouge ; la bonne vient ensuite, sauf si le joueur prend la main.
+  const tel = matchMedia('(max-width:600px),(max-height:500px) and (max-width:1000px)').matches;
+  const [bonne, fausse] = ['.tuile.bon', '.tuile.faux'].map(s => tel && document.querySelector(s));
+  (fausse || bonne || b).scrollIntoView({ block: 'nearest' });
+  if (fausse) montrerEnsuite(bonne);
+}
+function montrerEnsuite(tuile) {
+  const fin = new AbortController();
+  const t = setTimeout(() => { fin.abort(); if (tuile.isConnected) tuile.scrollIntoView({ block: 'nearest', behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth' }); }, 2000);
+  for (const e of ['pointerdown', 'touchmove', 'wheel', 'keydown']) addEventListener(e, () => { clearTimeout(t); fin.abort(); }, { signal: fin.signal, passive: true });
 }
 function juger(bon) {
   const q = S.partie.questions[S.partie.i];

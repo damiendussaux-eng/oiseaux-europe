@@ -1,6 +1,6 @@
 // Service worker : fait marcher le quiz sans connexion. Fichier produit par outils/8-application.ps1, ne pas modifier à la main.
 const FICHIERS = {
-  'index.html': ['59968c044ab0', 75813],
+  'index.html': ['676ce40e889c', 76520],
   'data.js': ['23c5c5c07fb7', 439642],
   'chants.js': ['861098d010c0', 92224],
   'paires.js': ['791e7952604b', 92419],
@@ -384,7 +384,7 @@ const FICHIERS = {
   'paquets/p98.js': ['ed5e5a7fafcb', 579568],
   'paquets/p99.js': ['889d25f0bbc5', 259066]
 }; // { chemin : [empreinte, octets] }
-const COQUE = 'oiseaux-coque-362a8a211d', PAQUETS = 'oiseaux-paquets';
+const COQUE = 'oiseaux-coque-07fd52dbea', PAQUETS = 'oiseaux-paquets';
 const base = new URL('./', self.location).href;
 const estPaquet = f => f.startsWith('paquets/');
 const cle = f => `${base}${f}?v=${FICHIERS[f][0]}`; // l'empreinte dans l'adresse : jamais un ancien paquet avec une nouvelle liste
