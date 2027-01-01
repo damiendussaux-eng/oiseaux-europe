@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Quizozio</title>
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <meta name="description" content="Quizozio, le jeu gratuit pour apprendre à reconnaître 346 oiseaux d'Europe en photo et au chant. S'installe sur le téléphone et marche sans connexion. In English too: learn to recognise 346 European birds from photos and songs.">
 <meta name="theme-color" content="#0b5a72" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0a3746" media="(prefers-color-scheme: dark)">
@@ -23,6 +23,7 @@
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%;overscroll-behavior-y:none} /* glisser le doigt vers le bas ne recharge pas la page */
+@media(pointer:coarse){html{touch-action:pan-x pan-y}} /* écran tactile : faire défiler oui, zoomer avec les doigts non */
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip}
 h1,h2{font-family:var(--titre);font-weight:800;line-height:1.05;margin:0;text-wrap:balance}
 p{margin:0}img{display:block;max-width:100%}

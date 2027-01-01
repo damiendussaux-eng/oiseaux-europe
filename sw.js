@@ -1,6 +1,6 @@
 // Service worker : fait marcher le quiz sans connexion. Fichier produit par outils/8-application.ps1, ne pas modifier à la main.
 const FICHIERS = {
-  'index.html': ['1b3e4c0b4bc3', 77214],
+  'index.html': ['388214f7bdca', 77374],
   'data.js': ['23c5c5c07fb7', 439642],
   'chants.js': ['d222030365da', 92232],
   'paires.js': ['791e7952604b', 92419],
@@ -8,7 +8,7 @@ const FICHIERS = {
   'horsligne.js': ['cc6fb97ab79a', 6891],
   'horsligne.css': ['b72bb8fdd9a9', 666],
   'polices.css': ['2e7896996b3e', 1994],
-  'confidentialite.html': ['1f56e5d1fe16', 6637],
+  'confidentialite.html': ['324e2282072a', 6725],
   'manifest.webmanifest': ['1610adf77b5e', 678],
   'polices/figtree.woff2': ['8330490a01c6', 20184],
   'polices/figtree-ext.woff2': ['f153aa07c1b1', 10228],
@@ -384,7 +384,7 @@ const FICHIERS = {
   'paquets/p98.js': ['ed5e5a7fafcb', 579568],
   'paquets/p99.js': ['889d25f0bbc5', 259066]
 }; // { chemin : [empreinte, octets] }
-const COQUE = 'oiseaux-coque-f900d9d32c', PAQUETS = 'oiseaux-paquets';
+const COQUE = 'oiseaux-coque-545bca9a1c', PAQUETS = 'oiseaux-paquets';
 const base = new URL('./', self.location).href;
 const estPaquet = f => f.startsWith('paquets/');
 const cle = f => `${base}${f}?v=${FICHIERS[f][0]}`; // l'empreinte dans l'adresse : jamais un ancien paquet avec une nouvelle liste
